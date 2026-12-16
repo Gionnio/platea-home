@@ -192,9 +192,9 @@ Fire OS keeps Amazon's Home whatever you set: `set-home-activity` answers `Succe
   - load app banners lazily, only for the tiles on screen.
 - **Layout follows the mockup:** sizes are in pixels of a 1920×1080 TV, scaled with `Ui.px()`. The design is neutral:
   graphite ground, white focus, colour only from the apps' own banners, the Figtree font.
-- **Every user-facing text** goes in `app/res/values/strings.xml` (English, the default) **and**
-  `app/res/values-it/strings.xml` (Italian), never inline in Java. Text that starts with a space needs quotes in the
-  XML (`" · on"`), or Android drops the space.
+- **Every user-facing text** goes in `app/res/values/strings.xml` (English, the default),
+  `app/res/values-it/strings.xml` (Italian) **and** `app/res/values-es/strings.xml` (Spanish), never inline in Java.
+  Text that starts with a space needs quotes in the XML (`" · on"`), or Android drops the space.
 - **Android traps already met here:**
   - in a vertical `LinearLayout`, children added without layout params get `MATCH_PARENT` width, so add text views
     with `WRAP_CONTENT`;

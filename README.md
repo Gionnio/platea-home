@@ -21,7 +21,7 @@ and its lists tested model by model, always fetched at their latest version. Pla
   <img src="docs/screenshots/apps.jpg" width="49%" alt="The Apps page, six per row, dock apps marked with a dot">
   <img src="docs/screenshots/sipario.jpg" width="49%" alt="The Sipario screen saver: the time, a line and the date on black">
 </p>
-<p align="center"><sub>Real screenshots from a Fire TV Stick 4K Max set to Italian, with the Day palette. The interface follows the TV's language (English or Italian).</sub></p>
+<p align="center"><sub>Real screenshots from a Fire TV Stick 4K Max set to Italian, with the Day palette. The interface follows the TV's language (English, Italian or Spanish).</sub></p>
 
 ## Quick start
 **With an AI agent:** clone the repo, open it in the agent and paste [`PROMPT.md`](PROMPT.md).
@@ -92,7 +92,7 @@ what doesn't, and screenshots. Do not include IP addresses or network names.
   never the screen, and every other button works as before. `platea-home.sh` turns it on only when the config has
   `keys`, and `restore` turns it off. Test it with the real remote: keys sent with `adb shell input keyevent` don't
   go through it.
-- **Languages**: English and Italian, following the TV's language.
+- **Languages**: English, Italian and Spanish, following the TV's language.
 
 On a Sony BRAVIA VH1 (Android TV 12), Platea Home uses about **22 MB of RAM** right after it starts and about 39 MB
 after the panels have been opened. The APK is about **180 KB**. Sunrise and sunset for the automatic palette are worked

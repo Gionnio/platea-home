@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Español. Mantener alineado con values/strings.xml (inglés, por defecto). -->
+<resources>
+    <string name="date_pattern">EEEE, d \'de\' MMMM</string>
+
+    <string name="all_apps">Todas las apps</string>
+    <string name="all_apps_kind">TODAS LAS APPS</string>
+    <string name="apps_title">Apps</string>
+    <string name="apps_installed">%1$d apps instaladas</string>
+    <string name="kind_app">APP</string>
+    <string name="inputs">Entradas</string>
+    <string name="network">Red</string>
+    <string name="settings">Ajustes</string>
+    <string name="move">Mover</string>
+    <string name="move_kind">MOVER</string>
+    <string name="move_hint">Izquierda y Derecha para moverla · OK para soltarla · Atrás para cancelar</string>
+    <string name="remove_from_dock">Quitar del dock</string>
+    <string name="add_to_dock">Añadir al dock</string>
+    <string name="hide">Ocultar</string>
+    <string name="replace_in_dock">Sustituir en el dock</string>
+    <string name="replace_kind">SUSTITUIR</string>
+    <string name="replace_hint">Izquierda y Derecha para elegir · OK sustituye %1$s · Atrás para cancelar</string>
+    <string name="app_info">Información de la app</string>
+    <string name="cannot_open">Esta app no se puede abrir</string>
+    <string name="open_failed">No se ha podido abrir la app</string>
+
+    <string name="back_to_home">Atrás para volver al inicio</string>
+    <string name="apps_count">%1$d instaladas · %2$d en el dock</string>
+    <string name="show_on_home">Mostrar en el inicio</string>
+    <string name="hide_from_home">Ocultar del inicio</string>
+
+    <string name="settings_eyebrow">AJUSTES DEL LAUNCHER</string>
+    <string name="sec_home">INICIO</string>
+    <string name="dock_apps">Apps en el dock</string>
+    <string name="dock_apps_text">Las apps de la primera fila. Se cambian desde la página Apps o manteniendo pulsado OK sobre una app.</string>
+    <string name="hidden_apps">Apps ocultas</string>
+    <string name="hidden_apps_text">No aparecen en la fila del inicio, pero siguen en la página Apps.</string>
+    <string name="palette">Paleta</string>
+    <string name="palette_text">Los colores del inicio. El launcher es neutro: el color lo ponen los iconos de las apps. OK cambia la paleta.</string>
+    <string name="palette_grafite">Grafito</string>
+    <string name="palette_notte">Azul noche</string>
+    <string name="palette_giorno">Día</string>
+    <string name="palette_auto">Automática · Día / %1$s</string>
+    <string name="palette_auto_text">Día desde el amanecer hasta el anochecer y después %1$s. Hoy: Día desde las %2$s, %1$s desde las %3$s. Las horas se calculan en la TV a partir de su zona horaria, sin ubicación y sin red.</string>
+    <string name="sec_motion">MOVIMIENTO</string>
+    <string name="animations">Animaciones</string>
+    <string name="anim_reduced">Reducidas</string>
+    <string name="anim_normal">Normales</string>
+    <string name="anim_text">Reducidas: las apps se elevan sin animación. Útil en TV lentas.</string>
+    <string name="sec_screensaver">SALVAPANTALLAS</string>
+    <string name="sipario">Sipario</string>
+    <string name="state_on">Sí</string>
+    <string name="state_off">No</string>
+    <string name="sipario_text">Hora y fecha sobre negro, sin imágenes. OK abre los ajustes del salvapantallas de la TV.</string>
+    <string name="sec_system">SISTEMA</string>
+    <string name="default_home">Inicio predeterminado</string>
+    <string name="another_app">otra app</string>
+    <string name="default_home_text">La app que abre el botón Inicio. Para volver al inicio original de la TV, ejecuta el script de restauración desde el ordenador.</string>
+    <string name="about">Información</string>
+    <string name="version">Versión %1$s</string>
+    <string name="about_text">Versión %1$s. Sin acceso a internet, sin anuncios y sin recopilar datos.</string>
+
+    <string name="quick_title">Ajustes rápidos</string>
+    <string name="back_to_close">Atrás para cerrar</string>
+    <string name="no_input">Ninguna entrada conectada</string>
+    <string name="picture">Imagen</string>
+    <string name="picture_sub">Modos y ajustes</string>
+    <string name="sound">Sonido</string>
+    <string name="sound_sub">Salida y volumen</string>
+    <string name="tv_settings">Ajustes de la TV</string>
+    <string name="tv_settings_sub">Opciones del sistema</string>
+    <string name="launcher">Launcher</string>
+    <string name="launcher_sub">Dock, paleta y más</string>
+    <string name="volume_kind">VOLUMEN</string>
+    <string name="volume">Volumen</string>
+
+    <string name="not_connected">Sin conexión</string>
+    <string name="connected_suffix">" · conectada"</string>
+    <string name="no_internet_suffix">" · sin internet"</string>
+    <string name="net_ok">Conectada a internet</string>
+    <string name="net_no_internet">Conectada, pero sin internet</string>
+    <string name="no_network">Sin red</string>
+    <string name="active">ACTIVA</string>
+    <string name="no_internet_pill">SIN INTERNET</string>
+    <string name="address">Dirección</string>
+    <string name="wifi_name">Red</string>
+    <string name="name_unavailable">nombre no disponible</string>
+    <string name="speed">Velocidad</string>
+    <string name="mbits">%1$d Mbit/s</string>
+    <string name="link">Conexión</string>
+    <string name="cable">por cable</string>
+    <string name="wifi_networks">Redes Wi-Fi</string>
+    <string name="wifi_networks_sub">Elige o cambia la red en los ajustes de la TV</string>
+    <string name="tv_network_settings">Ajustes de red de la TV</string>
+
+    <string name="live_tv">TV en directo</string>
+    <string name="antenna">Antena</string>
+    <string name="input_generic">Entrada</string>
+    <string name="inputs_sub">Los dispositivos se reconocen por HDMI-CEC</string>
+    <string name="input_connected">conectada</string>
+    <string name="input_standby">en espera</string>
+    <string name="input_nothing">nada conectado</string>
+    <string name="on_suffix">" · encendido"</string>
+    <string name="standby_suffix">" · en espera"</string>
+    <string name="no_inputs">Sin entradas</string>
+    <string name="no_inputs_sub">Esta TV no muestra sus entradas a Android</string>
+    <string name="other_inputs">Otras entradas (%1$d)</string>
+    <string name="other_inputs_sub">Puertos sin nada conectado</string>
+
+    <string-array name="default_lines">
+        <item>com.github.gionnio.platea|CENTRO MULTIMEDIA|Tu biblioteca, en reproducción directa.</item>
+        <item>io.gh.reisxd.tizentube.cobalt|VÍDEO|YouTube, sin anuncios.</item>
+        <item>com.google.android.youtube.tv|VÍDEO|Vídeos, música y creadores.</item>
+        <item>com.amazon.amazonvideo.livingroom|STREAMING|Películas y series de tu suscripción.</item>
+        <item>com.amazon.firebat|STREAMING|Películas y series de tu suscripción.</item>
+        <item>com.netflix.ninja|STREAMING|Películas y series de tu suscripción.</item>
+        <item>com.apple.atve.sony.appletv|STREAMING|Películas y series de Apple.</item>
+        <item>com.apple.atve.androidtv.appletv|STREAMING|Películas y series de Apple.</item>
+        <item>com.disney.disneyplus|STREAMING|Películas y series de Disney, Pixar y Marvel.</item>
+        <item>com.sony.dtv.tvx|TV EN DIRECTO|Canales de TV y entradas HDMI.</item>
+        <item>com.mediatek.wwtv.tvcenter|TV EN DIRECTO|Canales de TV y entradas HDMI.</item>
+        <item>it.rainet.androidtv|TV Y STREAMING|Rai en directo y a la carta.</item>
+        <item>it.mediaset.infinitytv|TV Y STREAMING|Mediaset en directo y a la carta.</item>
+        <item>com.dazn|DEPORTES|Deporte en directo.</item>
+        <item>com.nowtv.it|STREAMING|Cine, series y deporte.</item>
+        <item>com.spotify.tv.android|MÚSICA|Música y pódcasts.</item>
+        <item>org.videolan.vlc|REPRODUCTOR|Archivos y transmisiones.</item>
+        <item>com.esaba.downloader|HERRAMIENTAS|Descarga archivos y apps.</item>
+        <item>com.mobisystems.fileman|HERRAMIENTAS|Los archivos de la TV.</item>
+        <item>com.android.vending|APPS|Apps y juegos.</item>
+        <item>com.android.tv.settings|SISTEMA|Todos los ajustes de la TV.</item>
+        <item>com.amazon.firetv.youtube|VÍDEO|Vídeos, música y creadores.</item>
+        <item>com.apple.atve.amazon.appletv|STREAMING|Películas y series de Apple.</item>
+        <item>com.amazon.venezia|APPS|Apps y juegos.</item>
+    </string-array>
+    <string name="apps_count_folders">%1$d instaladas · %2$d en el dock · %3$d carpetas</string>
+    <string name="apps_count_folder">%1$d instaladas · %2$d en el dock · 1 carpeta</string>
+    <string name="folder_kind">Carpeta</string>
+    <string name="folder_streaming">Streaming</string>
+    <string name="folder_sport">Deportes</string>
+    <string name="folder_tv">TV</string>
+    <string name="folder_music">Música</string>
+    <string name="folder_games">Juegos</string>
+    <string name="folder_kids">Niños</string>
+    <string name="folder_tools">Herramientas</string>
+    <string name="folder_other">Otras</string>
+    <string name="folder_new">Nueva carpeta: %1$s</string>
+    <string name="folder_with">%1$s · %2$d apps</string>
+    <string name="folder_summary">%1$d apps: %2$s</string>
+    <string name="folder_summary_more">%1$d apps: %2$s y %3$d más</string>
+    <string name="folder_hint">Atrás cierra · Mantén pulsado OK para sacar o mover una app</string>
+    <string name="folder_rename">Cambiar nombre</string>
+    <string name="folder_delete">Eliminar carpeta (las apps se quedan)</string>
+    <string name="folder_take_out">Sacar de la carpeta</string>
+    <string name="move_to_folder">Mover a una carpeta</string>
+    <string name="move_to_other_folder">Mover a otra carpeta</string>
+    <string name="folders">Carpetas</string>
+    <string name="folders_text">Agrupa las apps en carpetas en el inicio y en la página Apps: mantén pulsado OK sobre una app y elige Mover a una carpeta. Si se desactivan, las carpetas se conservan, pero sus apps se ven una a una.</string>
+    <string name="key_service_label">Botones del mando de Platea Home</string>
+    <string name="key_service_description">Hace que vuelvan a funcionar los botones del mando que solo gestionaba el launcher original, como el engranaje y los botones de apps, según la configuración de Platea Home. Solo ve los botones indicados ahí y no lee nada de la pantalla.</string>
+</resources>
