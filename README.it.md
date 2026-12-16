@@ -86,7 +86,7 @@ screenshot. Senza indirizzi IP né nomi di rete.
   solo i tasti elencati, mai lo schermo, e tutti gli altri tasti restano come prima. `platea-home.sh` lo accende solo
   se il config ha `keys`, e `restore` lo spegne. Va provato col telecomando vero: i tasti mandati con
   `adb shell input keyevent` non passano da lì.
-- **Lingue**: inglese e italiano, secondo la lingua della TV.
+- **Lingue**: inglese, italiano e spagnolo, secondo la lingua della TV.
 - **Peso**: APK di circa 180 KB. Sulla Sony BRAVIA VH1 la Home usa circa 22 MB di RAM appena avviata e circa 39 MB dopo aver aperto pannelli e impostazioni. Alba e tramonto per la palette automatica si calcolano sulla TV dal fuso orario, senza posizione e senza rete.
 
 Da fare: prove su altre marche e su un box Google TV.
