@@ -180,16 +180,23 @@ Fire OS keeps Amazon's Home whatever you set: `set-home-activity` answers `Succe
 ## Job B: change the code
 
 ### Rules
-- **No network:** no `INTERNET` permission, no analytics, no ads, no background services or polling. The one
-  exception is `KeyService`, an accessibility service that only filters the remote buttons listed in the config's
+- **The network only for its own update:** `Update` reads `latest.json` from the last GitHub release, at most once a
+  day while Home is in front (it can be turned off), and downloads the APK only when asked. Nothing else goes online: no
+  analytics, no ads, no other address. No background services or polling either. The one exception is `KeyService`, an accessibility service that only filters the remote buttons listed in the config's
   `keys`; it stays off unless the config has `keys`, reads no window content and listens to no events. The only
   permissions are:
+  - `INTERNET`, `REQUEST_INSTALL_PACKAGES` and `UPDATE_PACKAGES_WITHOUT_USER_ACTION`, for that update;
   - `ACCESS_NETWORK_STATE` and `ACCESS_WIFI_STATE`, to show the connection;
   - `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`, only because Android hides the Wi-Fi name without them. The
     install script grants them over ADB, and the app never reads the location.
+- **A TV keeps its own config through updates:** the public APK carries `config/default.json` and a `default` mark
+  (`build.sh`); installed over a build with another config it goes on with that one, kept in the app's files (`Config`).
+  To go back to the default one, clear the app's data.
+- **Releases** are made with `./release.sh`, which writes the `latest.json` every TV reads: raise `versionCode` and
+  `versionName` first, and always sign with the same key. Publishing needs the owner's OK.
 - **No libraries and no Gradle:** plain Java and Android views, built by `build.sh`, with `minSdk` 26.
 - **Light:**
-  - the APK stays under 256 KB (about 210 KB today);
+  - the APK stays under 256 KB (about 216 KB today);
   - Home stays under 40 MB of RAM about a minute after start on a real TV (about 22 MB on a Sony BRAVIA VH1);
   - load app banners lazily, only for the tiles on screen.
 - **Layout follows the mockup:** sizes are in pixels of a 1920×1080 TV, scaled with `Ui.px()`. Every colour

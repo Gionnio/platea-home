@@ -33,7 +33,7 @@ public final class SettingsActivity extends Activity {
     private Follow follow;
     private final List<Row> rows = new ArrayList<>();
     /** The Colour row: Back from the colours returns to it. */
-    private Row colorRow;
+    private Row colorRow, updateRow;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -89,7 +89,13 @@ public final class SettingsActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        Update.listen(() -> updateRow.say(updateValue(), updateText()));
         fill();
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        Update.listen(null);
     }
 
     /** Everything on the page in the palette of the moment. */
@@ -104,6 +110,7 @@ public final class SettingsActivity extends Activity {
     }
 
     private void fill() {
+        boolean opening = rows.isEmpty();
         int focus = Math.max(0, rows.indexOf(getCurrentFocus()));
         boolean inColors = getCurrentFocus() instanceof Seed || getCurrentFocus() == follow;
         rows.clear();
@@ -158,9 +165,39 @@ public final class SettingsActivity extends Activity {
                 () -> { Store.setReducedMotion(this, !Store.reducedMotion(this)); fill(); });
         row(IconButton.INPUTS, R.string.default_home, isHome ? "Platea Home" : getString(R.string.another_app), getString(R.string.default_home_text),
                 () -> Apps.action(this, Settings.ACTION_HOME_SETTINGS, Settings.ACTION_SETTINGS));
+        updateRow = row(IconButton.CHECK, R.string.updates, updateValue(), updateText(), this::update);
+        row(IconButton.CHECK, R.string.auto_updates, onOff(Update.automatic(this)), getString(R.string.auto_updates_text),
+                () -> { Update.setAutomatic(this, !Update.automatic(this)); fill(); });
         row(IconButton.CHECK, R.string.about, version, getString(R.string.about_text, version), () -> { });
         for (int i = 0; i < rows.size(); i++) rows.get(i).ends(i == 0, i == rows.size() - 1);
+        // With an update waiting the page opens on it, further down the list.
+        if (opening && Update.waiting(this) != null) focus = rows.indexOf(updateRow);
         if (!inColors) rows.get(Math.min(focus, rows.size() - 1)).requestFocus();
+    }
+
+    /** Found already: install it. Otherwise look. */
+    private void update() {
+        if (Update.waiting(this) != null && Update.state() != Update.OTHER_KEY) Update.install(this);
+        else Update.check(this, true, null);
+    }
+
+    private String updateValue() {
+        String next = Update.waiting(this);
+        switch (Update.state()) {
+            case Update.CHECKING: return getString(R.string.update_checking);
+            case Update.DOWNLOADING: return getString(R.string.update_downloading, Update.percent());
+            case Update.INSTALLING: return getString(R.string.update_installing);
+            case Update.FAILED: return getString(R.string.update_failed);
+            case Update.OTHER_KEY: return getString(R.string.update_by_hand);
+            default: return next != null ? getString(R.string.update_available, next)
+                    : Update.state() == Update.CURRENT ? getString(R.string.update_none) : getString(R.string.update_look);
+        }
+    }
+
+    private String updateText() {
+        return Update.state() == Update.OTHER_KEY ? getString(R.string.update_other_key)
+                : Update.state() == Update.FAILED ? getString(R.string.update_failed_text)
+                : getString(Update.waiting(this) != null ? R.string.update_install_text : R.string.update_look_text);
     }
 
     /** What the remote's extra buttons open, in the config's order, each thing once. */
@@ -207,7 +244,8 @@ public final class SettingsActivity extends Activity {
     /** A setting: icon, name and its value. The first and the last of the list have round ends, and so has the one in focus. */
     private final class Row extends LinearLayout {
         private final TextView name, value;
-        private final String title, text;
+        private final String title;
+        private String text;
         private final int icon;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
@@ -229,6 +267,13 @@ public final class SettingsActivity extends Activity {
             value.setMaxWidth(ui.px(320));
             addView(name, new LayoutParams(0, -2, 1f));
             addView(value, new LayoutParams(-2, -2));
+        }
+
+        /** A new value and text, while it is on screen. */
+        void say(String v, String t) {
+            value.setText(v);
+            text = t;
+            if (isFocused()) bigText.setText(t);
         }
 
         void ends(boolean first, boolean last) { this.first = first; this.last = last; paint(); }

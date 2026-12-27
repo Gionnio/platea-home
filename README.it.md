@@ -1,6 +1,6 @@
 # Platea Home
 
-Un launcher per Android TV e Google TV in stile tvOS: minimale, senza pubblicità, **senza accesso a internet**.
+Un launcher minimale per Android TV e Google TV, **senza pubblicità e senza raccolta di dati**. Va in rete solo per cercare i propri aggiornamenti.
 
 <p align="center"><i><a href="README.md">English</a> · Italiano</i></p>
 
@@ -77,9 +77,12 @@ screenshot. Senza indirizzi IP né nomi di rete.
   così non si scrive col telecomando. OK tenuto premuto su una cartella la rinomina o la elimina (le app restano).
 - **Sipario**: salvaschermo con ora, linea e data su nero, che si sposta un poco ogni minuto.
 - **Pannello rapido** (ingranaggio): Immagine, Audio, Rete, Ingressi, Impostazioni TV, Launcher, più il volume regolabile con Sinistra e Destra.
-- **Rete**: tipo di connessione, se c'è internet, indirizzo, nome e velocità del Wi-Fi; scorciatoie alle impostazioni di rete. Legge lo stato con due permessi "normali": nessun accesso a internet.
+- **Rete**: tipo di connessione, se c'è internet, indirizzo, nome e velocità del Wi-Fi; scorciatoie alle impostazioni di rete. Legge lo stato con due permessi "normali".
 - **Ingressi**: TV in diretta (i sintonizzatori uniti in una voce) e porte HDMI con il nome del dispositivo CEC, acceso o in standby; le porte vuote sono raccolte in "Altri ingressi".
-- **Impostazioni del launcher**: app nel dock e nascoste, cartelle sì o no, palette (Grafite, Notte blu, Giorno, oppure **automatica**: Giorno dall'alba al tramonto, poi Grafite o Notte blu) con anteprima, animazioni ridotte, Sipario, Home predefinita, informazioni.
+- **Impostazioni del launcher**: cinque colori (Salvia, Oceano, Corallo, Ametista, Grafite), scuro, chiaro o chiaro solo di giorno, Home che può prendere il colore dell'app selezionata, app nel dock e nascoste, cartelle sì o no, animazioni ridotte, Sipario, Home predefinita, aggiornamenti.
+- **Scene** (facoltative): fino a quattro dal config, ognuna apre un'app o passa a un ingresso HDMI.
+- **Riprendi**: con [Platea](https://github.com/Gionnio/platea) (il client Jellyfin) la Home mostra cosa continuare a guardare.
+- **Aggiornamenti**: una volta al giorno chiede a GitHub se c'è una nuova versione e, se c'è, mette un puntino sul pannello rapido. Si installa con un OK dalle impostazioni del launcher; la prima volta la TV chiede il permesso. Config, dock e scelte restano. La ricerca si può spegnere. Una copia compilata da te, con una tua chiave, si aggiorna dal computer.
 - **Tasti del telecomando** (facoltativo): su alcuni telecomandi l'ingranaggio o un tasto app funzionavano solo col
   launcher di serie, o aprivano un'app spenta. Con `keys` nel config un piccolo servizio di accessibilità gestisce
   solo quei tasti: per esempio l'ingranaggio apre le impostazioni rapide sopra l'app in cui sei e il tasto YouTube apre TizenTube. Vede
@@ -87,7 +90,7 @@ screenshot. Senza indirizzi IP né nomi di rete.
   se il config ha `keys`, e `restore` lo spegne. Va provato col telecomando vero: i tasti mandati con
   `adb shell input keyevent` non passano da lì.
 - **Lingue**: inglese e italiano, secondo la lingua della TV.
-- **Peso**: APK di circa 180 KB. Sulla Sony BRAVIA VH1 la Home usa circa 22 MB di RAM appena avviata e circa 39 MB dopo aver aperto pannelli e impostazioni. Alba e tramonto per la palette automatica si calcolano sulla TV dal fuso orario, senza posizione e senza rete.
+- **Peso**: APK di circa 216 KB. Sulla Sony BRAVIA VH1 la Home usa circa 22 MB di RAM appena avviata e circa 39 MB dopo aver aperto pannelli e impostazioni. Alba e tramonto per il chiaro di giorno si calcolano sulla TV dal fuso orario, senza posizione e senza rete.
 
 Da fare: prove su altre marche e su un box Google TV.
 

@@ -45,8 +45,23 @@
     <string name="default_home">Default Home</string>
     <string name="another_app">another app</string>
     <string name="default_home_text">The app the Home button opens. To go back to the TV’s own Home, run the restore script from the computer.</string>
+    <string name="updates">Updates</string>
+    <string name="update_look">Check now</string>
+    <string name="update_look_text">OK looks for a new version of Platea Home on GitHub.</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_none">Up to date</string>
+    <string name="update_available">%1$s available</string>
+    <string name="update_install_text">OK downloads and installs it. The first time the TV asks to allow Platea Home to install apps. The dock, the buttons and every choice stay as they are.</string>
+    <string name="update_downloading">Downloading %1$d%%</string>
+    <string name="update_installing">Installing…</string>
+    <string name="update_failed">Not done</string>
+    <string name="update_failed_text">The update did not go through: check the TV\'s connection, then press OK to try again. Nothing has changed.</string>
+    <string name="update_by_hand">By hand</string>
+    <string name="update_other_key">There is a new version, but this copy was built with its own key: update it with platea-home.sh from the computer.</string>
+    <string name="auto_updates">Look for updates</string>
+    <string name="auto_updates_text">Once a day Home asks GitHub whether there is a new version, and says so in the quick panel. It never installs anything by itself.</string>
     <string name="about">About</string>
-    <string name="about_text">Version %1$s. No internet access, no ads, no data collected.</string>
+    <string name="about_text">Version %1$s. No ads, no data collected. It uses the internet only to look for its own updates.</string>
 
     <!-- Quick panel -->
     <string name="tcl_bar">TCL quick bar</string>

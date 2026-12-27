@@ -1,20 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.gionnio.plateahome"
-    android:versionCode="13"
-    android:versionName="0.8.0">
+    android:versionCode="14"
+    android:versionName="0.9.0">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
-    <!-- Nessun permesso INTERNET: Platea Home non va mai in rete. Questi due servono solo a leggere lo stato
-         della connessione per il pannello Rete (permessi "normali", concessi all'installazione). -->
+    <!-- Only for Platea Home's update of itself (Update.java): it reads the last GitHub release, and nothing else. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- Questi due servono solo a leggere lo stato della connessione per il pannello Rete (permessi "normali",
+         concessi all'installazione). -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Solo per leggere il nome della rete Wi-Fi (Android lo nasconde senza permesso di posizione). Lo concede
-         platea-home.sh via ADB; l'app non usa la posizione e non ha accesso a internet. -->
+         platea-home.sh via ADB; l'app non usa la posizione. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
@@ -37,6 +41,8 @@
         android:banner="@drawable/banner"
         android:theme="@style/PlateaHome"
         android:allowBackup="false">
+
+        <receiver android:name=".Update$Result" android:exported="false" />
 
         <activity
             android:name=".MainActivity"

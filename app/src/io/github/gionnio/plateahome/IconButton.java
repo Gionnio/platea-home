@@ -26,6 +26,8 @@ final class IconButton extends View {
     private final Path path = new Path();
     private final float[] radii = new float[8];
     private final int place;
+    /** Something new behind this button: a dot in the corner. */
+    private boolean news;
 
     IconButton(Context c, Ui ui, Palette pal, int kind, String description) { this(c, ui, pal, kind, description, ROUND); }
 
@@ -35,6 +37,10 @@ final class IconButton extends View {
         setFocusable(true);
         setFocusableInTouchMode(true);
         setContentDescription(description);
+    }
+
+    void news(boolean on) {
+        if (news != on) { news = on; invalidate(); }
     }
 
     @Override protected void onFocusChanged(boolean gained, int direction, Rect previous) {
@@ -57,6 +63,11 @@ final class IconButton extends View {
         c.drawPath(path, paint);
         float u = full * (place == ROUND ? .9f : .94f) / 24f;
         icon(c, paint, r, kind, cx - 12 * u, cy - 12 * u, u, f ? pal.onFocus : pal.text);
+        if (news) {
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(f ? pal.onFocus : pal.focus);
+            c.drawCircle(cx + 14 * u, cy - 10 * u, ui.s * 6, paint);
+        }
     }
 
     /** Disegna un'icona al tratto su griglia 24×24, con l'angolo in alto a sinistra in (ox, oy); u = un'unità. */

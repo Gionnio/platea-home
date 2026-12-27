@@ -89,7 +89,7 @@ final class Panels {
                 {c.getString(R.string.bluetooth), null},
                 {c.getString(R.string.screensaver), null},
                 {c.getString(R.string.accessibility), null},
-                {c.getString(R.string.launcher), null}
+                {c.getString(R.string.launcher), Update.waiting(c) == null ? null : c.getString(R.string.update_available, Update.waiting(c))}
         };
         int[] icons = {IconButton.PICTURE, IconButton.SOUND, IconButton.NETWORK, IconButton.INPUTS,
                 IconButton.BLUETOOTH, IconButton.SCREENSAVER, IconButton.ACCESSIBILITY, IconButton.LAUNCHER};

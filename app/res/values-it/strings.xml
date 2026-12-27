@@ -43,8 +43,23 @@
     <string name="default_home">Home predefinita</string>
     <string name="another_app">un’altra app</string>
     <string name="default_home_text">L’app che si apre col tasto Home. Per tornare alla Home della TV usa lo script di ripristino dal computer.</string>
+    <string name="updates">Aggiornamenti</string>
+    <string name="update_look">Cerca ora</string>
+    <string name="update_look_text">OK cerca su GitHub una nuova versione di Platea Home.</string>
+    <string name="update_checking">Cerco…</string>
+    <string name="update_none">Aggiornato</string>
+    <string name="update_available">%1$s disponibile</string>
+    <string name="update_install_text">OK la scarica e la installa. La prima volta la TV chiede di permettere a Platea Home di installare app. Dock, tasti e scelte restano come sono.</string>
+    <string name="update_downloading">Scarico, %1$d%%</string>
+    <string name="update_installing">Installo…</string>
+    <string name="update_failed">Non riuscito</string>
+    <string name="update_failed_text">L\'aggiornamento non è riuscito: controlla la connessione della TV, poi premi OK per riprovare. Non è cambiato niente.</string>
+    <string name="update_by_hand">A mano</string>
+    <string name="update_other_key">C\'è una nuova versione, ma questa copia è compilata con una chiave sua: si aggiorna dal computer con platea-home.sh.</string>
+    <string name="auto_updates">Cerca da solo</string>
+    <string name="auto_updates_text">Una volta al giorno la Home chiede a GitHub se c\'è una nuova versione, e lo dice nel pannello rapido. Non installa mai niente da sola.</string>
     <string name="about">Informazioni</string>
-    <string name="about_text">Versione %1$s. Nessun accesso a internet, nessuna pubblicità, nessun dato raccolto.</string>
+    <string name="about_text">Versione %1$s. Nessuna pubblicità, nessun dato raccolto. Va in rete solo per cercare i propri aggiornamenti.</string>
 
     <string name="tcl_bar">Barra rapida TCL</string>
     <string name="tcl_bar_sub">Immagine, suono, uscita audio, timer</string>

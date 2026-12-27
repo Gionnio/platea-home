@@ -92,7 +92,7 @@ install() {
     *Success*) ;;
     *) echo "[!!] The install failed: Home stays $before"; exit 1 ;;
   esac
-  # Android hides the Wi-Fi network name without the location permission: the Network panel needs it. No GPS, no internet.
+  # Android hides the Wi-Fi network name without the location permission: the Network panel needs it. No GPS.
   t pm grant "$PKG" android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true
   t pm grant "$PKG" android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true
   # It must really open first; only then does it become Home. On Fire OS this also matters after an update: the update

@@ -1,6 +1,6 @@
 # Platea Home
 
-A calm, tvOS-style home screen for Android TV and Google TV. **No ads, no sponsored rows, no internet access.**
+A calm home screen for Android TV and Google TV. **No ads, no sponsored rows, nothing collected.** It goes online only to look for its own updates.
 
 <p align="center"><i>English · <a href="README.it.md">Italiano</a></i></p>
 
@@ -63,10 +63,11 @@ what doesn't, and screenshots. Do not include IP addresses or network names.
 
 ## What you get
 - **Home**:
-  - the time and date, with three round buttons (Inputs, Network, Settings);
+  - the time in a flower, with the date and three buttons (Scenes or Inputs, Network, Quick settings);
   - a text top shelf showing the focused app's category, name and one line about it;
-  - a dock of 6 apps, where focus lifts the tile with a white border;
-  - one dimmed row of other apps, ending with "All apps".
+  - a dock of 6 apps, where the one in focus rounds off inside a ring;
+  - on [Platea](https://github.com/Gionnio/platea) (the Jellyfin client), what to go on watching, one press away;
+  - a row of round icons for other apps, ending with the TV's settings and "All apps".
 - **Hold OK** on an app (or press Menu): Move, Remove from dock, Add to dock, Hide, Move to a folder, App info. **Add to dock** takes
   you to Home with the app ready to move, so you pick its place. With a full dock it becomes **Replace in dock**:
   Left and Right choose which app to replace.
@@ -76,16 +77,22 @@ what doesn't, and screenshots. Do not include IP addresses or network names.
 - **Folders**: on Home and on the Apps page, never in the dock. A folder shows its first four apps; OK opens it, Back
   closes it. Names come from a short list (Streaming, Sport, TV, Music, Games, Kids, Tools, Other), so there is no
   typing with the remote. Hold OK on a folder to rename it or delete it (its apps stay).
-- **Quick settings** (gear), as a side panel: Picture, Sound, Network, Inputs, TV settings, Launcher, and a volume
-  bar (Left and Right).
+- **Quick settings**, as a side panel: your scenes, Picture, Sound, Network, Inputs, Bluetooth, Screen saver,
+  Accessibility, Launcher, and a volume bar (Left and Right).
+- **Scenes** (optional): up to four from the config, each opens an app or switches to an HDMI input.
 - **Network**: the connection type, internet yes or no, IP address, Wi-Fi name and speed, with shortcuts to the TV's
   network settings. Android only shows the Wi-Fi name to apps with the location permission: the install script grants
-  it, and the app never reads the location (it has no internet access anyway).
+  it, and the app never reads the location.
 - **Inputs**: Live TV (all tuners in one entry) and the HDMI ports, with the device name read over HDMI-CEC, on or in
   standby. Empty ports are folded under "Other inputs".
-- **Launcher settings**: the dock and hidden apps, folders on or off, the palette (Graphite, Night blue, Day, or **automatic**: Day from sunrise to sunset, then Graphite or Night blue) with a preview, reduced
-  animations, the screen saver, the default Home and an About page.
-- **Sipario**: a screen saver with the time, a line and the date on black, which moves a little every minute.
+- **Launcher settings**: five colours (Sage, Ocean, Coral, Amethyst, Graphite), dark, light, or light only by day; a Home
+  that can take the colour of the app in focus; the dock and hidden apps, folders on or off, reduced animations, the
+  screen saver, the default Home, updates.
+- **Updates**: once a day it asks GitHub whether there is a new version and, if so, shows a dot on Quick settings. You
+  install it with one press from the launcher's settings; the TV asks for permission the first time. Your config, dock
+  and choices stay. The daily check can be turned off. A copy you built yourself, with your own key, is updated from the
+  computer.
+- **Sipario**: a screen saver with the time in a flower and the date on black, which moves a little every minute.
 - **Remote buttons** (optional): on some remotes the gear or an app button only worked through the stock launcher, or
   opened an app you disabled. With `keys` in the config, a small accessibility service handles just those buttons,
   for example the gear opens the quick settings over the app you are in, and the YouTube button opens TizenTube. It sees only the buttons listed,
@@ -99,7 +106,7 @@ what doesn't, and screenshots. Do not include IP addresses or network names.
 - **Languages**: English and Italian, following the TV's language.
 
 On a Sony BRAVIA VH1 (Android TV 12), Platea Home uses about **22 MB of RAM** right after it starts and about 39 MB
-after the panels have been opened. The APK is about **180 KB**. Sunrise and sunset for the automatic palette are worked
+after the panels have been opened. The APK is about **216 KB**. Sunrise and sunset for the light screen by day are worked
 out on the TV from its time zone, with no location and no network. It needs Android 8.0 or later (API 26).
 
 ## Commands

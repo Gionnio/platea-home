@@ -16,6 +16,8 @@ python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$CONFIG" || { echo "
 rm -rf build && mkdir -p build/classes build/dex build/gen build/assets
 cp -R app/assets/. build/assets/
 cp "$CONFIG" build/assets/config.json
+# Marks the public build: installed over one with a TV's own config, it keeps that config (Config.java).
+cmp -s "$CONFIG" config/default.json && touch build/assets/default
 
 "$BT/aapt2" compile --dir app/res -o build/res.zip
 "$BT/aapt2" link -o build/res.apk -I "$JAR" --manifest app/AndroidManifest.xml --java build/gen -A build/assets build/res.zip

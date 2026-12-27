@@ -43,6 +43,7 @@ public final class MainActivity extends Activity implements TileView.Listener, P
     private TextView clock, date, eyebrow, name, line;
     private LinearLayout dockRow, moreRow, cards;
     private FlowerClock flower;
+    private IconButton quick;
     private final ResumeCard[] resume = new ResumeCard[2];
     private final GradientDrawable dockBox = new GradientDrawable(), chipBox = new GradientDrawable();
     /** The names under the round icons, in the order of rowTiles. */
@@ -126,7 +127,7 @@ public final class MainActivity extends Activity implements TileView.Listener, P
         IconButton first = new IconButton(this, ui, pal, scenes ? IconButton.SCENES : IconButton.INPUTS,
                 getString(scenes ? R.string.scenes : R.string.inputs), IconButton.FIRST);
         IconButton net = new IconButton(this, ui, pal, IconButton.NETWORK, getString(R.string.network), IconButton.MIDDLE);
-        IconButton quick = new IconButton(this, ui, pal, IconButton.TUNE, getString(R.string.quick_settings), IconButton.LAST);
+        quick = new IconButton(this, ui, pal, IconButton.TUNE, getString(R.string.quick_settings), IconButton.LAST);
         first.setOnClickListener(v -> { if (scenes) startActivity(new Intent(this, ScenesActivity.class)); else openInputs(); });
         net.setOnClickListener(v -> openNetwork());
         quick.setOnClickListener(v -> openSheet(Panels.quick(this, ui, pal, this)));
@@ -329,6 +330,8 @@ public final class MainActivity extends Activity implements TileView.Listener, P
         if (!Store.effective(this).equals(paletteName) || Store.follow(this) != following) { recreate(); return; }
         updateClock();
         if (sheet == null) reload();
+        quick.news(Update.waiting(this) != null);
+        Update.daily(this, () -> quick.news(true));
         loadResume();
         if (watcher == null) watcher = Resume.watch(this, this::loadResume);
         if (pendingPlace != null) { String p = pendingPlace; pendingPlace = null; startPlace(p); }

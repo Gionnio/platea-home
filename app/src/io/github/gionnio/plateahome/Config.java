@@ -6,8 +6,12 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -53,11 +57,8 @@ final class Config {
     private static Config load(Context context) {
         Config c = new Config();
         c.defaults(context);
-        try (InputStream in = context.getAssets().open("config.json")) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[4096];
-            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
-            JSONObject o = new JSONObject(out.toString("UTF-8"));
+        try {
+            JSONObject o = new JSONObject(text(context));
             JSONArray d = o.optJSONArray("dock");
             if (d != null) { c.dock.clear(); for (int i = 0; i < d.length(); i++) c.dock.add(d.getString(i)); }
             JSONArray h = o.optJSONArray("hidden");
@@ -107,6 +108,33 @@ final class Config {
             for (String p : FIRE_OS_HIDDEN) c.hidden.add(p);
         }
         return c;
+    }
+
+    /**
+     * The config in this APK. A TV's own is also kept in the app's files: the public APK, which carries the default one,
+     * reads it from there, so an update from GitHub changes neither the dock nor the remote's buttons.
+     */
+    private static String text(Context context) throws java.io.IOException {
+        String packed = read(context.getAssets().open("config.json"));
+        boolean standard = Arrays.asList(context.getAssets().list("")).contains("default");
+        File kept = new File(context.getFilesDir(), "config.json");
+        String own = kept.exists() ? read(new FileInputStream(kept)) : null;
+        if (standard) return own != null ? own : packed;
+        if (!packed.equals(own)) {
+            File part = new File(context.getFilesDir(), "config.part");
+            try (FileOutputStream out = new FileOutputStream(part)) { out.write(packed.getBytes("UTF-8")); }
+            part.renameTo(kept);
+        }
+        return packed;
+    }
+
+    private static String read(InputStream from) throws java.io.IOException {
+        try (InputStream in = from) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+            return out.toString("UTF-8");
+        }
     }
 
     /** Fire OS: Amazon's own Home, profiles, screen savers and settings screens that show up as apps. */
