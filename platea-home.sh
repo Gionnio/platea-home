@@ -38,6 +38,9 @@ guard_on() { t settings get secure enabled_accessibility_services | grep -q "tv.
 # services already enabled (dumbtv's guard, for one), never in their place, and restore takes only it away.
 config_has_keys() { [ -n "${CONFIG:-}" ] && [ -f "$CONFIG" ] && python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("keys") else 1)' "$CONFIG"; }
 keys_on() {
+  # TCL starts nothing in the background without its own AUTO_START permission: the service would stay unbound after
+  # an update. Other brands don't know the name and answer with an error.
+  t appops set "$PKG" AUTO_START allow >/dev/null 2>&1 || true
   local now; now="$(t settings get secure enabled_accessibility_services)"
   case "$now" in *"$PKG/"*) return 0 ;; esac
   [ -s "$STATE/a11y-enabled-before" ] || t settings get secure accessibility_enabled > "$STATE/a11y-enabled-before"
