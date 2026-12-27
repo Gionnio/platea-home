@@ -160,7 +160,7 @@ final class Panels {
         h.addView(gear, gp);
         // Room for the gear to grow with the focus.
         h.setClipChildren(false);
-        h.setPadding(ui.px(8), 0, 0, ui.px(18));
+        h.setPadding(ui.px(8), 0, ui.px(8), ui.px(18));
         h.setClipToPadding(false);
         return h;
     }

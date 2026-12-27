@@ -146,18 +146,18 @@ public final class MainActivity extends Activity implements TileView.Listener, P
         eyebrow.setPadding(ui.px(20), ui.px(10), ui.px(20), ui.px(10));
         chipBox.setCornerRadius(ui.px(14));
         eyebrow.setBackground(chipBox);
-        name = ui.text("", 122, pal.text, 600);
+        name = ui.text("", TITLE, pal.text, 600);
         name.setLetterSpacing(-0.03f);
         name.setGravity(Gravity.CENTER_VERTICAL);
         line = ui.text("", 31, pal.sec, 400);
         shelf.addView(eyebrow, new LinearLayout.LayoutParams(-2, -2));
-        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, ui.px(150));
-        np.topMargin = ui.px(10);
+        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, ui.px(114));
+        np.topMargin = ui.px(12);
         shelf.addView(name, np);
         LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(-1, -2);
         lp2.topMargin = ui.px(8);
         shelf.addView(line, lp2);
-        root.addView(shelf, ui.at(LEFT, 186, ui.px(WIDE_SHELF), -2));
+        root.addView(shelf, ui.at(LEFT, 208, ui.px(WIDE_SHELF), -2));
 
         flower = new FlowerClock(this, ui, pal, false);
         FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(ui.px(292), ui.px(292), Gravity.TOP | Gravity.END);
@@ -228,6 +228,8 @@ public final class MainActivity extends Activity implements TileView.Listener, P
     }
 
     /** With the cards on the right the name has less room than beside the flower. */
+    /** 45 sp, "display medium" in Material 3: at the usual TV density one sp is two of our pixels. */
+    private static final float TITLE = 90;
     private static final float WIDE_SHELF = 1340, NARROW_SHELF = 780;
 
     // ---- colore ------------------------------------------------------------------------------
@@ -400,13 +402,15 @@ public final class MainActivity extends Activity implements TileView.Listener, P
     }
 
     /** A long name gets smaller before it gets cut. */
-    private void fit() { ui.fit(name, 122, 64, cards.getVisibility() == View.VISIBLE ? NARROW_SHELF : WIDE_SHELF); }
+    private void fit() { ui.fit(name, TITLE, 64, cards.getVisibility() == View.VISIBLE ? NARROW_SHELF : WIDE_SHELF); }
 
     /** Ricarica app, dock e riga, tenendo il focus dov'era. */
     private void reload() {
         View f = getCurrentFocus();
         int focusDock = dockTiles.indexOf(f), focusRow = rowTiles.indexOf(f);
+        List<Apps.App> before = apps;
         apps = Apps.load(this);
+        Apps.keep(before, apps);
         folders = Folders.load(this);
         Set<String> hidden = Store.hidden(this);
         dock.clear();
@@ -427,8 +431,13 @@ public final class MainActivity extends Activity implements TileView.Listener, P
         List<Object> rest = new ArrayList<>();
         for (Map.Entry<String, List<String>> f : folders.entrySet())
             if (!Folders.apps(apps, f.getValue()).isEmpty()) rest.add(f.getKey());
-        for (Apps.App a : apps)
-            if (!dock.contains(a.pkg) && !hidden.contains(a.pkg) && Folders.of(folders, a.pkg) == null) rest.add(a);
+        // Apps the person installed come before the TV's own, which would otherwise fill the few places. The TV's settings
+        // already have theirs at the end of the row.
+        String settings = Apps.settings(this);
+        for (boolean own : new boolean[]{true, false})
+            for (Apps.App a : apps)
+                if (a.installed() == own && !a.pkg.equals(settings) && !dock.contains(a.pkg) && !hidden.contains(a.pkg)
+                        && Folders.of(folders, a.pkg) == null) rest.add(a);
         for (int i = 0; i < ROW; i++) {
             TileView t = rowTiles.get(i);
             if (i >= rest.size()) { t.setVisibility(View.GONE); cell(i).setVisibility(View.GONE); continue; }
@@ -588,16 +597,19 @@ public final class MainActivity extends Activity implements TileView.Listener, P
                 return true;
             }
         }
-        // The ends of a row are ends: without this, Right on the last icon jumps up to the buttons in the corner.
-        if (code == KeyEvent.KEYCODE_DPAD_RIGHT && (f == rowTiles.get(ROW + 1) || !dock.isEmpty() && f == dockTiles.get(dock.size() - 1))
-                || code == KeyEvent.KEYCODE_DPAD_LEFT && (f == dockTiles.get(0) || f == firstInRow())) return true;
+        // The ends of a row are ends: without this, Left and Right there jump to another row.
+        if (f != null && (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT)
+                && !sameRow(f, f.focusSearch(code == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : View.FOCUS_RIGHT))) return true;
         if (code == KeyEvent.KEYCODE_BACK) return true;   // la Home non va "indietro"
         return super.dispatchKeyEvent(e);
     }
 
-    private View firstInRow() {
-        for (TileView t : rowTiles) if (t.getVisibility() == View.VISIBLE) return t;
-        return null;
+    private static boolean sameRow(View a, View b) {
+        if (b == null) return false;
+        int[] p = new int[2], q = new int[2];
+        a.getLocationInWindow(p);
+        b.getLocationInWindow(q);
+        return p[1] < q[1] + b.getHeight() && q[1] < p[1] + a.getHeight();
     }
 
     private void openTile(TileView t) {

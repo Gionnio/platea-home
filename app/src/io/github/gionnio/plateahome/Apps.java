@@ -25,47 +25,79 @@ import java.util.Map;
 
 /** Le app avviabili della TV, con banner (16:9) o icona. */
 final class Apps {
-    /** Banner, icon and colour are read only when a tile on screen asks for them. */
+    /** Banner, icon and colour are read only when a tile on screen asks for them, and kept at the size it needs. */
     static final class App {
         final String pkg, label;
         private final ActivityInfo info;
         private final PackageManager pm;
-        private Drawable banner, icon;
-        private boolean bannerLoaded, iconFull;
+        private Bitmap banner, icon;
+        private boolean noBanner;
         private String color;
 
         App(String pkg, String label, ActivityInfo info, PackageManager pm) {
             this.pkg = pkg; this.label = label; this.info = info; this.pm = pm;
         }
 
-        Drawable banner() {
-            if (!bannerLoaded) {
-                bannerLoaded = true;
-                banner = info.loadBanner(pm);
-                if (banner == null) banner = info.applicationInfo.loadBanner(pm);
-            }
+        /** Installed by the person, not part of the TV's system. */
+        boolean installed() { return (info.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) == 0; }
+
+        /**
+         * The app's banner filling w by h, or null if it has none; what sticks out is cut. Only this copy at the size of
+         * the tile stays in memory: the pictures inside the apps are several times larger.
+         */
+        Bitmap banner(int w, int h) {
+            if (noBanner || w <= 0 || h <= 0) return null;
+            if (banner != null && banner.getWidth() == w && banner.getHeight() == h) return banner;
+            Drawable d = info.loadBanner(pm);
+            if (d == null) d = info.applicationInfo.loadBanner(pm);
+            if (d == null) { noBanner = true; return null; }
+            banner = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            fit(d, w, h, 0, true);
+            d.draw(new Canvas(banner));
             return banner;
         }
 
-        Drawable icon() {
-            if (icon == null) {
-                icon = info.loadIcon(pm);
-                if (icon != null && !(icon instanceof AdaptiveIconDrawable)) {
-                    int[] px = pixels(icon, 24, 24);
-                    iconFull = Color.alpha(px[25]) > 240 && Color.alpha(px[46]) > 240
-                            && Color.alpha(px[24 * 22 + 1]) > 240 && Color.alpha(px[24 * 22 + 22]) > 240;
+        /** The app's icon filling a square, ready to be cut to any shape; clear around it when the icon has its own shape. */
+        Bitmap icon(int side) {
+            if (side <= 0) return null;
+            if (icon != null && icon.getWidth() >= side) return icon;
+            Drawable d = info.loadIcon(pm);
+            if (d == null) return null;
+            icon = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(icon);
+            if (d instanceof AdaptiveIconDrawable) {
+                // The two layers are half as large again as what shows, so that a mask of any shape fits inside.
+                AdaptiveIconDrawable ad = (AdaptiveIconDrawable) d;
+                int more = Math.round(side * .25f);
+                for (Drawable layer : new Drawable[]{ad.getBackground(), ad.getForeground()}) {
+                    if (layer == null) continue;
+                    layer.setBounds(-more, -more, side + more, side + more);
+                    layer.draw(c);
                 }
+                return icon;
             }
+            // A plain picture that reaches its corners fills the square; any other keeps some room around.
+            int[] px = pixels(d, 24, 24);
+            boolean full = Color.alpha(px[25]) > 240 && Color.alpha(px[46]) > 240
+                    && Color.alpha(px[24 * 22 + 1]) > 240 && Color.alpha(px[24 * 22 + 22]) > 240;
+            fit(d, side, side, full ? 0 : Math.round(side * .17f), full);
+            d.draw(c);
             return icon;
         }
 
-        /** The icon is a plain picture that reaches its corners, so it can be cut to any shape. */
-        boolean iconFull() { icon(); return iconFull; }
+        /** Places a picture in the middle of w by h keeping its proportions: covering it all, or whole inside the margin. */
+        private static void fit(Drawable d, int w, int h, int margin, boolean cover) {
+            float dw = d.getIntrinsicWidth(), dh = d.getIntrinsicHeight(), rw = w - margin * 2, rh = h - margin * 2;
+            if (dw <= 0 || dh <= 0) { dw = rw; dh = rh; }
+            float k = cover ? Math.max(rw / dw, rh / dh) : Math.min(rw / dw, rh / dh);
+            int bw = Math.round(dw * k), bh = Math.round(dh * k), x = (w - bw) / 2, y = (h - bh) / 2;
+            d.setBounds(x, y, x + bw, y + bh);
+        }
 
         /** The launcher colour closest to the app's own, from its icon: the hue most of its vivid pixels share. */
         String color() {
             if (color != null) return color;
-            Drawable d = icon();
+            Drawable d = info.loadIcon(pm);
             if (d == null) return color = "Grafite";
             float[] hues = new float[24], hsv = new float[3];
             float vivid = 0, solid = 0;
@@ -116,6 +148,22 @@ final class Apps {
         Collator col = Collator.getInstance(Locale.getDefault());
         out.sort((x, y) -> col.compare(x.label, y.label));
         return out;
+    }
+
+    /** The package of the TV's settings, or null. */
+    static String settings(Context c) {
+        android.content.ComponentName n = new Intent(Settings.ACTION_SETTINGS).resolveActivity(c.getPackageManager());
+        return n == null ? null : n.getPackageName();
+    }
+
+    /** Hands the pictures already drawn to a list just read again, except for apps updated in the meantime. */
+    static void keep(List<App> old, List<App> now) {
+        if (old == null) return;
+        for (App a : now) {
+            App b = find(old, a.pkg);
+            if (b == null || !java.util.Objects.equals(a.info.applicationInfo.sourceDir, b.info.applicationInfo.sourceDir)) continue;
+            a.banner = b.banner; a.icon = b.icon; a.noBanner = b.noBanner; a.color = b.color;
+        }
     }
 
     static App find(List<App> apps, String pkg) {

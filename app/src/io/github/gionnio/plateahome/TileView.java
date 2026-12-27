@@ -2,13 +2,12 @@ package io.github.gionnio.plateahome;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
-import android.graphics.drawable.AdaptiveIconDrawable;
-import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.animation.OvershootInterpolator;
 
@@ -37,7 +36,7 @@ final class TileView extends View {
     private final int form;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Path clip = new Path(), small = new Path();
-    private final RectF box = new RectF(), mini = new RectF();
+    private final RectF box = new RectF(), mini = new RectF(), square = new RectF();
     /** 0 at rest, 1 in focus; the shape and the ring are drawn from it. */
     private float on;
     private ValueAnimator morph;
@@ -92,8 +91,8 @@ final class TileView extends View {
         clip.addRoundRect(box, rad, rad, Path.Direction.CW);
         c.save();
         c.clipPath(clip);
-        Drawable banner = form == WIDE && app != null ? app.banner() : null;
-        if (banner != null) cover(c, banner, w, h);
+        Bitmap banner = form == WIDE && app != null ? app.banner(w, h) : null;
+        if (banner != null) c.drawBitmap(banner, 0, 0, null);
         else if (form == ROUND && app != null) icon(c, app, 0, 0, w);
         else {
             c.drawColor(pal.tile);
@@ -101,10 +100,9 @@ final class TileView extends View {
             else if (allApps || tvSettings) {
                 float u = Math.min(w, h) * .39f / 24;
                 IconButton.icon(c, paint, mini, allApps ? IconButton.LAUNCHER : IconButton.SETTINGS, w / 2f - 12 * u, h / 2f - 12 * u, u, pal.text);
-            } else if (app != null && app.icon() != null) {
-                int size = Math.round(h * 0.42f), top = Math.round(h * 0.16f);
-                app.icon().setBounds((w - size) / 2, top, (w + size) / 2, top + size);
-                app.icon().draw(c);
+            } else if (app != null) {
+                float size = h * 0.42f;
+                icon(c, app, (w - size) / 2, h * 0.16f, size);
                 drawLabel(c, app.label, w, Math.round(h * 0.84f));
             }
         }
@@ -123,45 +121,16 @@ final class TileView extends View {
         if (moving) drawArrows(c, w, h);
     }
 
-    /** Fills the tile keeping the picture's proportions; what sticks out is cut. */
-    private static void cover(Canvas c, Drawable d, int w, int h) {
-        int dw = d.getIntrinsicWidth(), dh = d.getIntrinsicHeight(), bw = w, bh = h;
-        if (dw > 0 && dh > 0) {
-            float k = Math.max(w / (float) dw, h / (float) dh);
-            bw = Math.round(dw * k);
-            bh = Math.round(dh * k);
-        }
-        d.setBounds((w - bw) / 2, (h - bh) / 2, (w - bw) / 2 + bw, (h - bh) / 2 + bh);
-        d.draw(c);
-    }
-
     /** An app's icon filling a square of the given side; the caller cuts it to shape. */
     private void icon(Canvas c, Apps.App a, float x, float y, float side) {
-        Drawable d = a.icon();
-        int l = Math.round(x), t = Math.round(y), r = Math.round(x + side), b = Math.round(y + side);
-        if (d instanceof AdaptiveIconDrawable) {
-            // The two layers are half as large again as what shows, so that a mask of any shape fits inside.
-            AdaptiveIconDrawable ad = (AdaptiveIconDrawable) d;
-            int more = Math.round(side * .25f);
-            for (Drawable layer : new Drawable[]{ad.getBackground(), ad.getForeground()}) {
-                if (layer == null) continue;
-                layer.setBounds(l - more, t - more, r + more, b + more);
-                layer.draw(c);
-            }
-            return;
-        }
-        if (d == null || !a.iconFull()) {
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(pal.tile);
-            c.drawRect(x, y, x + side, y + side, paint);
-        }
-        if (d == null) return;
-        int in = a.iconFull() ? 0 : Math.round(side * .17f);
-        int dw = Math.max(1, d.getIntrinsicWidth()), dh = Math.max(1, d.getIntrinsicHeight());
-        float room = side - in * 2, k = a.iconFull() ? room / Math.min(dw, dh) : room / Math.max(dw, dh);
-        int hw = Math.round(dw * k / 2), hh = Math.round(dh * k / 2), cx = (l + r) / 2, cy = (t + b) / 2;
-        d.setBounds(cx - hw, cy - hh, cx + hw, cy + hh);
-        d.draw(c);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(pal.tile);
+        c.drawRect(x, y, x + side, y + side, paint);
+        Bitmap b = a.icon(Math.round(side));
+        if (b == null) return;
+        paint.setColor(0xFF000000);
+        square.set(x, y, x + side, y + side);
+        c.drawBitmap(b, null, square, paint);
     }
 
     /** The first four apps of a folder, small and round. */
