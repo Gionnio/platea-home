@@ -30,6 +30,11 @@ final class Config {
     boolean volumePausesKeys;
     /** Apps in front of which KeyService filters keys; null = always. Elsewhere the app in front gets them (KeyActivity). */
     Set<String> keysFilterIn;
+    /**
+     * Screens of the stock launcher that KeyService swaps for ours, "package/class" → a target as in "keys". For TVs
+     * where the stock launcher stays on behind Platea Home, so that every button and a held Volume work as from the factory.
+     */
+    final Map<String, String> redirects = new HashMap<>();
     /** pacchetto → {categoria, riga} per il top shelf. */
     final Map<String, String[]> lines = new HashMap<>();
 
@@ -61,6 +66,13 @@ final class Config {
                 c.keysFilterIn = new HashSet<>();
                 for (int i = 0; i < f.length(); i++) c.keysFilterIn.add(f.getString(i));
             }
+            JSONObject r = o.optJSONObject("redirects");
+            JSONArray rn = r == null ? null : r.names();
+            for (int i = 0; rn != null && i < rn.length(); i++) {
+                String target = r.optString(rn.getString(i), "").trim();
+                if (!target.isEmpty()) c.redirects.put(rn.getString(i).trim(), target);
+            }
+            if (!c.redirects.isEmpty() && c.keysFilterIn == null && o.optJSONObject("keys") == null) c.keysFilterIn = new HashSet<>();
             JSONObject k = o.optJSONObject("keys");
             JSONArray kn = k == null ? null : k.names();
             for (int i = 0; kn != null && i < kn.length(); i++) {

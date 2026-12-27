@@ -65,6 +65,8 @@
 
     <!-- Quick panel -->
     <string name="no_input">No input connected</string>
+    <string name="tcl_bar">TCL quick bar</string>
+    <string name="tcl_bar_sub">Picture, sound, output, sleep timer</string>
     <string name="picture">Picture</string>
     <string name="picture_sub">Modes and adjustments</string>
     <string name="sound">Sound</string>

@@ -91,7 +91,9 @@ what doesn't, and screenshots. Do not include IP addresses or network names.
   for example the gear opens the quick settings over the app you are in, and the YouTube button opens TizenTube. It sees only the buttons listed,
   never the screen, and every other button works as before. If a held Volume moves only one step while it is on (TCL 65C8L), add `"volume_pauses_keys": true`: after the first step the service steps aside for 3 seconds and Volume repeats as usual. Cleaner: `"keys_filter_in": ["<package>", ...]` handles the buttons only in front of those
   apps and leaves every key alone in the others, where an app can hand a button over by starting
-  `io.github.gionnio.plateahome/.KeyActivity` with the int extra `key` (Platea does). `platea-home.sh` turns it on only when the config has
+  `io.github.gionnio.plateahome/.KeyActivity` with the int extra `key` (Platea does). Without any key filter: leave the
+  stock launcher enabled and list its screens under `"redirects"`, `{"<package>/<class>": "home" | "quick" | ...}`: it
+  answers its buttons as from the factory, and Platea Home takes the place of its Home and its quick settings. `platea-home.sh` turns it on only when the config has
   `keys`, and `restore` turns it off. Test it with the real remote: keys sent with `adb shell input keyevent` don't
   go through it.
 - **Languages**: English and Italian, following the TV's language.

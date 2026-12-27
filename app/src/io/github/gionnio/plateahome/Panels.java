@@ -84,6 +84,19 @@ final class Panels {
                 () -> Apps.action(c, Settings.ACTION_ACCESSIBILITY_SETTINGS, Settings.ACTION_SETTINGS),
                 () -> c.startActivity(new Intent(c, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         };
+        // TCL's own bar at the bottom of the screen: picture and sound modes, output, sleep timer, over the video.
+        if (tclBar(c) != null) {
+            Sheet.Item bar = new Sheet.Item(c, ui, pal, c.getString(R.string.tcl_bar), c.getString(R.string.tcl_bar_sub), 0, true);
+            bar.icon = IconButton.PICTURE;
+            bar.setOnClickListener(v -> {
+                try { c.startService(tclBar(c)); } catch (RuntimeException ignored) { }
+                host.close();
+            });
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, ui.px(120));
+            bp.bottomMargin = ui.px(14);
+            s.box.addView(bar, bp);
+            s.first = bar;
+        }
         for (int r = 0; r < tiles.length / 2; r++) {
             LinearLayout row = new LinearLayout(c);
             row.setOrientation(LinearLayout.HORIZONTAL);
@@ -91,7 +104,7 @@ final class Panels {
                 int i = r * 2 + k;
                 Sheet.Item it = new Sheet.Item(c, ui, pal, tiles[i][0], tiles[i][1], 0, true);
                 it.icon = icons[i];
-                if (i == 0) s.first = it;
+                if (i == 0 && s.first == null) s.first = it;
                 final Runnable run = actions[i];
                 it.setOnClickListener(v -> run.run());
                 LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, ui.px(136), 1f);
@@ -107,6 +120,13 @@ final class Panels {
         VolumeBar vol = new VolumeBar(c, ui, pal);
         s.box.addView(vol, new LinearLayout.LayoutParams(-1, ui.px(56)));
         return s;
+    }
+
+    /** The intent for TCL's quick bar, or null where the TV has none. */
+    private static Intent tclBar(Context c) {
+        Intent i = new Intent("com.tcl.settings.SHOW_WINDOW").putExtra("Type", "quicksettings")
+                .setClassName("com.android.tv.settings", "com.tcl.settings.ShowWindowService");
+        return c.getPackageManager().resolveService(i, 0) == null ? null : i;
     }
 
     /** Ora e data a sinistra, a destra l'ingranaggio che apre tutte le impostazioni della TV. */

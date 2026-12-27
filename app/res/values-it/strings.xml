@@ -61,6 +61,8 @@
     <string name="about_text">Versione %1$s. Nessun accesso a internet, nessuna pubblicità, nessun dato raccolto.</string>
 
     <string name="no_input">Nessun ingresso collegato</string>
+    <string name="tcl_bar">Barra rapida TCL</string>
+    <string name="tcl_bar_sub">Immagine, suono, uscita audio, timer</string>
     <string name="picture">Immagine</string>
     <string name="picture_sub">Modalità e regolazioni</string>
     <string name="sound">Audio</string>
