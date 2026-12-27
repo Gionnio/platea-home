@@ -166,10 +166,11 @@ public final class MainActivity extends Activity implements TileView.Listener, P
         if (sheet != null) screen.removeView(sheet);
         else beforeSheet = getCurrentFocus();
         sheet = s.box;
+        final View opened = sheet;
         screen.addView(sheet, s.params());
         home.setAlpha(0.28f);
         home.setDescendantFocusability(android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-        sheet.post(() -> { if (sheet != null) sheet.requestFocus(View.FOCUS_DOWN); });
+        sheet.post(() -> { if (sheet == opened) s.focusFirst(); });
     }
 
     @Override public void close() {

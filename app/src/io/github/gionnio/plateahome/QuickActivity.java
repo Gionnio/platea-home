@@ -35,8 +35,9 @@ public final class QuickActivity extends Activity implements Panels.Host {
     private void show(Sheet s) {
         if (sheet != null) root.removeView(sheet);
         sheet = s.box;
+        final View opened = sheet;
         root.addView(sheet, s.params());
-        sheet.post(() -> { if (sheet != null) sheet.requestFocus(View.FOCUS_DOWN); });
+        sheet.post(() -> { if (sheet == opened) s.focusFirst(); });
     }
 
     /** The gear pressed again while the panel is open closes it. */

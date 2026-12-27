@@ -60,17 +60,19 @@
     <string name="version">Versione %1$s</string>
     <string name="about_text">Versione %1$s. Nessun accesso a internet, nessuna pubblicità, nessun dato raccolto.</string>
 
-    <string name="quick_title">Impostazioni rapide</string>
-    <string name="back_to_close">Indietro per chiudere</string>
     <string name="no_input">Nessun ingresso collegato</string>
     <string name="picture">Immagine</string>
     <string name="picture_sub">Modalità e regolazioni</string>
     <string name="sound">Audio</string>
     <string name="sound_sub">Uscita e volume</string>
     <string name="tv_settings">Impostazioni TV</string>
-    <string name="tv_settings_sub">Tutte le opzioni di sistema</string>
+    <string name="bluetooth_sub">Telecomandi e cuffie</string>
+    <string name="screensaver">Salvaschermo</string>
+    <string name="screensaver_sub">Avvia ora</string>
+    <string name="accessibility">Accessibilità</string>
+    <string name="accessibility_sub">Testo, sottotitoli, voce</string>
     <string name="launcher">Launcher</string>
-    <string name="launcher_sub">Dock, palette, salvaschermo</string>
+    <string name="launcher_sub">Dock e palette</string>
     <string name="volume_kind">VOLUME</string>
     <string name="volume">Volume</string>
 
@@ -157,5 +159,5 @@
     <string name="folders">Cartelle</string>
     <string name="folders_text">Raggruppa le app in cartelle nella Home e nella pagina App: tieni premuto OK su un’app e scegli Sposta in una cartella. Spente, le cartelle restano salvate ma le app si vedono una per una.</string>
     <string name="key_service_label">Tasti del telecomando di Platea Home</string>
-    <string name="key_service_description">Fa funzionare di nuovo i tasti del telecomando che gestiva solo il launcher di serie, come l’ingranaggio e i tasti delle app, come indicato nel config di Platea Home. Vede solo i tasti elencati lì e non legge niente sullo schermo.</string>
+    <string name="key_service_description">Fa funzionare di nuovo i tasti del telecomando che gestiva solo il launcher di serie, come l’ingranaggio e i tasti delle app, come indicato nel config di Platea Home. Tiene anche il volume in movimento finché il tasto resta premuto. Non agisce su altri tasti e non legge niente sullo schermo.</string>
 </resources>

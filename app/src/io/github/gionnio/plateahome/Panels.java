@@ -18,6 +18,7 @@ import android.net.NetworkCapabilities;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.provider.Settings;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -37,6 +38,7 @@ final class Panels {
         void close();
     }
 
+    private static final String CONNECT_INPUT = "com.google.android.intent.action.CONNECT_INPUT";
     private static final int GREEN = 0xFF34D399;
     private static final String ETHERNET = "ethernet", WIFI = "wifi", OTHER = "other";
 
@@ -45,7 +47,8 @@ final class Panels {
     // ---- pannello rapido ---------------------------------------------------------------------
 
     static Sheet quick(Context c, Ui ui, Palette pal, Host host) {
-        Sheet s = new Sheet(c, ui, pal, c.getString(R.string.quick_title), c.getString(R.string.back_to_close));
+        Sheet s = new Sheet(c, ui, pal);
+        s.box.addView(quickHeader(c, ui, pal));
         Net net = Net.read(c);
         List<Input> inputs = inputs(c);
         // Il primo dispositivo acceso con un nome (CEC), altrimenti la prima porta collegata.
@@ -58,31 +61,45 @@ final class Panels {
                 {c.getString(R.string.sound), c.getString(R.string.sound_sub)},
                 {c.getString(R.string.network), net.summary(c)},
                 {c.getString(R.string.inputs), inputSub},
-                {c.getString(R.string.tv_settings), c.getString(R.string.tv_settings_sub)},
+                {c.getString(R.string.bluetooth), c.getString(R.string.bluetooth_sub)},
+                {c.getString(R.string.screensaver), c.getString(R.string.screensaver_sub)},
+                {c.getString(R.string.accessibility), c.getString(R.string.accessibility_sub)},
                 {c.getString(R.string.launcher), c.getString(R.string.launcher_sub)}
         };
+        int[] icons = {IconButton.PICTURE, IconButton.SOUND, IconButton.NETWORK, IconButton.INPUTS,
+                IconButton.BLUETOOTH, IconButton.SCREENSAVER, IconButton.ACCESSIBILITY, IconButton.LAUNCHER};
         Runnable[] actions = {
-                () -> Apps.action(c, Settings.ACTION_DISPLAY_SETTINGS, Settings.ACTION_SETTINGS),
+                () -> {
+                    // On some TVs (TCL) this is a small window over the picture, not a screen: the panel has to go,
+                    // or it stays in front of the film being adjusted.
+                    Apps.action(c, Settings.ACTION_DISPLAY_SETTINGS, Settings.ACTION_SETTINGS);
+                    host.close();
+                },
                 () -> Apps.action(c, Settings.ACTION_SOUND_SETTINGS, Settings.ACTION_SETTINGS),
                 host::openNetwork,
                 host::openInputs,
-                () -> Apps.action(c, Settings.ACTION_SETTINGS),
+                // Google TV has no Bluetooth page of its own: pairing remotes and headphones is CONNECT_INPUT.
+                () -> Apps.action(c, Settings.ACTION_BLUETOOTH_SETTINGS, CONNECT_INPUT, Settings.ACTION_SETTINGS),
+                () -> c.startActivity(new Intent(c, SiparioActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)),
+                () -> Apps.action(c, Settings.ACTION_ACCESSIBILITY_SETTINGS, Settings.ACTION_SETTINGS),
                 () -> c.startActivity(new Intent(c, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         };
-        for (int r = 0; r < 3; r++) {
+        for (int r = 0; r < tiles.length / 2; r++) {
             LinearLayout row = new LinearLayout(c);
             row.setOrientation(LinearLayout.HORIZONTAL);
             for (int k = 0; k < 2; k++) {
                 int i = r * 2 + k;
                 Sheet.Item it = new Sheet.Item(c, ui, pal, tiles[i][0], tiles[i][1], 0, true);
+                it.icon = icons[i];
+                if (i == 0) s.first = it;
                 final Runnable run = actions[i];
                 it.setOnClickListener(v -> run.run());
-                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, ui.px(150), 1f);
-                if (k == 0) p.rightMargin = ui.px(16);
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, ui.px(136), 1f);
+                if (k == 0) p.rightMargin = ui.px(14);
                 row.addView(it, p);
             }
             LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2);
-            rp.bottomMargin = ui.px(16);
+            rp.bottomMargin = ui.px(14);
             s.box.addView(row, rp);
         }
         s.spacer();
@@ -90,6 +107,31 @@ final class Panels {
         VolumeBar vol = new VolumeBar(c, ui, pal);
         s.box.addView(vol, new LinearLayout.LayoutParams(-1, ui.px(56)));
         return s;
+    }
+
+    /** Ora e data a sinistra, a destra l'ingranaggio che apre tutte le impostazioni della TV. */
+    private static View quickHeader(Context c, Ui ui, Palette pal) {
+        LinearLayout h = new LinearLayout(c);
+        h.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout left = new LinearLayout(c);
+        left.setOrientation(LinearLayout.VERTICAL);
+        TextView clock = ui.text(Ui.clock(), 40, pal.text, 600);
+        clock.setLetterSpacing(-0.02f);
+        left.addView(clock, Sheet.wrap());
+        LinearLayout.LayoutParams dp = Sheet.wrap();
+        dp.topMargin = ui.px(8);
+        left.addView(ui.text(Ui.today(c), 20, pal.ter, 400), dp);
+        h.addView(left, new LinearLayout.LayoutParams(0, -2, 1f));
+        IconButton gear = new IconButton(c, ui, pal, IconButton.SETTINGS, c.getString(R.string.tv_settings));
+        gear.setOnClickListener(v -> Apps.action(c, Settings.ACTION_SETTINGS));
+        LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(ui.px(56), ui.px(56));
+        gp.rightMargin = ui.px(4);
+        h.addView(gear, gp);
+        // Room for the gear to grow with the focus.
+        h.setClipChildren(false);
+        h.setPadding(0, 0, 0, ui.px(26));
+        h.setClipToPadding(false);
+        return h;
     }
 
     /** Volume: Sinistra e Destra lo cambiano, come i tasti del telecomando. */

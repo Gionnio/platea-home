@@ -77,6 +77,14 @@
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|fontScale|density" />
 
+        <activity
+            android:name=".SiparioActivity"
+            android:exported="false"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|fontScale|density" />
+
         <!-- Optional: remote buttons from the config's "keys" (KeyService.java). Enabled by platea-home.sh only
              when the config has "keys"; it filters key presses only and reads no screen content. -->
         <service

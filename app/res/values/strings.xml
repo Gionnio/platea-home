@@ -64,17 +64,20 @@
     <string name="about_text">Version %1$s. No internet access, no ads, no data collected.</string>
 
     <!-- Quick panel -->
-    <string name="quick_title">Quick settings</string>
-    <string name="back_to_close">Back to close</string>
     <string name="no_input">No input connected</string>
     <string name="picture">Picture</string>
     <string name="picture_sub">Modes and adjustments</string>
     <string name="sound">Sound</string>
     <string name="sound_sub">Output and volume</string>
     <string name="tv_settings">TV settings</string>
-    <string name="tv_settings_sub">All system options</string>
+    <string name="bluetooth" translatable="false">Bluetooth</string>
+    <string name="bluetooth_sub">Remotes and headphones</string>
+    <string name="screensaver">Screen saver</string>
+    <string name="screensaver_sub">Start now</string>
+    <string name="accessibility">Accessibility</string>
+    <string name="accessibility_sub">Text, captions, voice</string>
     <string name="launcher">Launcher</string>
-    <string name="launcher_sub">Dock, palette, screen saver</string>
+    <string name="launcher_sub">Dock and palette</string>
     <string name="volume_kind">VOLUME</string>
     <string name="volume">Volume</string>
 
@@ -166,5 +169,5 @@
     <string name="folders">Folders</string>
     <string name="folders_text">Group apps in folders on Home and on the Apps page: hold OK on an app and choose Move to a folder. Off, the folders are kept but their apps show one by one.</string>
     <string name="key_service_label">Platea Home remote buttons</string>
-    <string name="key_service_description">Makes remote buttons that only the stock launcher handled work again, such as the gear and app buttons, as set in Platea Home’s config. It only sees the buttons listed there and reads nothing on screen.</string>
+    <string name="key_service_description">Makes remote buttons that only the stock launcher handled work again, such as the gear and app buttons, as set in Platea Home’s config. It also keeps Volume repeating while it is held. It acts on no other button and reads nothing on screen.</string>
 </resources>

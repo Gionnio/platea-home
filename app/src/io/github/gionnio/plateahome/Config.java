@@ -24,7 +24,7 @@ final class Config {
     String liveTv = "";
     String palette = "Grafite";
     String siparioPalette = "Nero";
-    /** Remote buttons for KeyService: key code → "settings", "home", "apps" or a package to open. */
+    /** Remote buttons for KeyService: key code → "quick", "settings", "home", "apps", a package or a link to open. */
     final Map<Integer, String> keys = new HashMap<>();
     /** pacchetto → {categoria, riga} per il top shelf. */
     final Map<String, String[]> lines = new HashMap<>();

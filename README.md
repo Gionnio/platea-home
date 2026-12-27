@@ -89,7 +89,7 @@ what doesn't, and screenshots. Do not include IP addresses or network names.
 - **Remote buttons** (optional): on some remotes the gear or an app button only worked through the stock launcher, or
   opened an app you disabled. With `keys` in the config, a small accessibility service handles just those buttons,
   for example the gear opens the quick settings over the app you are in, and the YouTube button opens TizenTube. It sees only the buttons listed,
-  never the screen, and every other button works as before. `platea-home.sh` turns it on only when the config has
+  never the screen, and every other button works as before (it also keeps Volume repeating while you hold it). `platea-home.sh` turns it on only when the config has
   `keys`, and `restore` turns it off. Test it with the real remote: keys sent with `adb shell input keyevent` don't
   go through it.
 - **Languages**: English and Italian, following the TV's language.
@@ -125,7 +125,7 @@ A JSON file is built into the APK; the default is `config/default.json`. Copy it
 | `palette` | `Grafite`, `Notte blu` or `Giorno` (Graphite, Night blue, Day), or `Auto Grafite` / `Auto Notte blu` for Day by day and that palette at night; it can also be changed on the TV |
 | `sipario_palette` | `Nero`, `Grafite` or `Notte blu` |
 | `lines` | `{"package": ["CATEGORY", "line"]}`: top-shelf text added to the built-in lines (`res/values*/strings.xml`) |
-| `keys` | Optional remote buttons: `{"<key code>": "quick" \| "settings" \| "home" \| "apps" \| "<package>"}`, e.g. `{"83": "quick", "266": "io.gh.reisxd.tizentube.cobalt"}`. `quick` opens Platea Home's quick settings over the app in front, without leaving it. Find the code with `adb shell getevent -l` while pressing the button |
+| `keys` | Optional remote buttons: `{"<key code>": "quick" \| "settings" \| "home" \| "apps" \| "<package>" \| "<link>"}`, e.g. `{"83": "quick", "266": "io.gh.reisxd.tizentube.cobalt"}`. `quick` opens Platea Home's quick settings over the app in front, without leaving it; a link opens one screen of an app, e.g. `"4001": "app://com.tcl.tv/epg"` for the TV guide on TCL. Find the code with `adb shell getevent -l` while pressing the button |
 
 Choices made on the TV (the dock order, hidden apps, the palette) stay on the TV and win over the config.
 
