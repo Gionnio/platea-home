@@ -26,6 +26,8 @@ final class Config {
     String siparioPalette = "Nero";
     /** Remote buttons for KeyService: key code → "quick", "settings", "home", "apps", a package or a link to open. */
     final Map<Integer, String> keys = new HashMap<>();
+    /** KeyService stops filtering keys for a moment after a volume change, so a held Volume repeats (see there). */
+    boolean volumePausesKeys;
     /** pacchetto → {categoria, riga} per il top shelf. */
     final Map<String, String[]> lines = new HashMap<>();
 
@@ -51,6 +53,7 @@ final class Config {
             c.liveTv = o.optString("live_tv", c.liveTv);
             c.palette = o.optString("palette", c.palette);
             c.siparioPalette = o.optString("sipario_palette", c.siparioPalette);
+            c.volumePausesKeys = o.optBoolean("volume_pauses_keys", false);
             JSONObject k = o.optJSONObject("keys");
             JSONArray kn = k == null ? null : k.names();
             for (int i = 0; kn != null && i < kn.length(); i++) {
