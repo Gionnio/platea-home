@@ -24,7 +24,10 @@ final class Config {
     String liveTv = "";
     String palette = "Grafite";
     String siparioPalette = "Nero";
-    /** Remote buttons for KeyService: key code → "quick", "settings", "home", "apps", a package or a link to open. */
+    /** One of Palette.COLORS; without it the colour comes from "palette". */
+    String color = "";
+    List<Scenes.Scene> scenes = new ArrayList<>();
+    /** Remote buttons for KeyService: key code → "quick", "settings", "home", "apps", "scenes", "sipario", "hdmi:3", a package or a link. */
     final Map<Integer, String> keys = new HashMap<>();
     /** KeyService stops filtering keys for a moment after a volume change, so a held Volume repeats (see there). */
     boolean volumePausesKeys;
@@ -60,6 +63,8 @@ final class Config {
             c.liveTv = o.optString("live_tv", c.liveTv);
             c.palette = o.optString("palette", c.palette);
             c.siparioPalette = o.optString("sipario_palette", c.siparioPalette);
+            c.color = o.optString("color", c.color);
+            c.scenes = Scenes.read(o.optJSONArray("scenes"));
             c.volumePausesKeys = o.optBoolean("volume_pauses_keys", false);
             JSONArray f = o.optJSONArray("keys_filter_in");
             if (f != null) {

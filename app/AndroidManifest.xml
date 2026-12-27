@@ -19,6 +19,8 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <queries>
+        <!-- Platea's list of what to go on watching (Resume.java). -->
+        <provider android:authorities="com.github.gionnio.platea.resume" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
@@ -53,6 +55,13 @@
 
         <activity
             android:name=".AppsActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|fontScale|density" />
+
+        <activity
+            android:name=".ScenesActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:screenOrientation="landscape"

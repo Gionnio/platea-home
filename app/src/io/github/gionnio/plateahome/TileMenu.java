@@ -11,7 +11,7 @@ import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.TextView;
 
-/** Il menu di OK tenuto premuto su un'app: un pannello accanto alla tessera, voce selezionata in bianco. */
+/** Il menu di OK tenuto premuto su un'app: un pannello accanto alla tessera, voce selezionata col colore pieno. */
 final class TileMenu {
     static final class Item {
         final String label;
@@ -24,31 +24,26 @@ final class TileMenu {
     static PopupWindow show(Activity a, Ui ui, Palette pal, View anchor, Item... items) {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
-        int pad = ui.px(10);
+        int pad = ui.px(12);
         box.setPadding(pad, pad, pad, pad);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(pal.surface);
-        bg.setCornerRadius(ui.px(20));
-        bg.setStroke(Math.max(1, ui.px(1)), pal.line);
-        box.setBackground(bg);
-        box.setElevation(ui.px(30));
+        // One step lighter than the dock and the panels it opens over.
+        box.setBackground(Sheet.box(pal.tile, ui.px(36)));
 
-        final PopupWindow pw = new PopupWindow(box, ui.px(340), ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        final PopupWindow pw = new PopupWindow(box, ui.px(400), ViewGroup.LayoutParams.WRAP_CONTENT, true);
         pw.setBackgroundDrawable(new ColorDrawable(0));
         pw.setOutsideTouchable(true);
-        pw.setElevation(ui.px(30));
         final boolean[] armed = {false};
 
         for (Item it : items) {
-            final TextView t = ui.text(it.label, 21, pal.text, 500);
+            final TextView t = ui.text(it.label, 23, pal.text, 500);
             t.setGravity(Gravity.CENTER_VERTICAL);
             t.setPadding(ui.px(20), 0, ui.px(20), 0);
             t.setFocusable(true);
             t.setFocusableInTouchMode(true);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.px(58));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.px(62));
             lp.bottomMargin = ui.px(4);
             final GradientDrawable on = new GradientDrawable();
-            on.setCornerRadius(ui.px(14));
+            on.setCornerRadius(ui.px(24));
             on.setColor(0);
             t.setBackground(on);
             t.setOnFocusChangeListener((v, f) -> {
@@ -73,10 +68,10 @@ final class TileMenu {
         anchor.getLocationOnScreen(loc);
         int screenW = a.getResources().getDisplayMetrics().widthPixels;
         int x = loc[0] + anchor.getWidth() + ui.px(28);
-        if (x + ui.px(340) > screenW - ui.px(40)) x = loc[0] - ui.px(340) - ui.px(28);
+        if (x + ui.px(400) > screenW - ui.px(40)) x = loc[0] - ui.px(400) - ui.px(28);
         // Sempre dentro lo schermo: un menu lungo (es. i nomi delle cartelle) sale invece di uscire dal fondo.
         int screenH = a.getResources().getDisplayMetrics().heightPixels;
-        int menuH = items.length * ui.px(62) + ui.px(20);
+        int menuH = items.length * ui.px(66) + ui.px(24);
         int y = Math.max(ui.px(40), Math.min(loc[1] - ui.px(12), screenH - menuH - ui.px(40)));
         pw.showAtLocation(anchor, Gravity.TOP | Gravity.START, x, y);
         if (box.getChildCount() > 0) box.getChildAt(0).requestFocus();

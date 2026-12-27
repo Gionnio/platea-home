@@ -56,6 +56,17 @@ final class Ui {
         return v;
     }
 
+    /** The largest size, between most and least, at which a line of text fits the width. */
+    void fit(TextView v, float most, float least, float width) {
+        android.text.TextPaint p = new android.text.TextPaint(v.getPaint());
+        float size = most;
+        for (; size > least; size -= 4) {
+            p.setTextSize(size * s);
+            if (p.measureText(v.getText().toString()) <= width * s) break;
+        }
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * s);
+    }
+
     FrameLayout.LayoutParams at(float left, float top, int width, int height) {
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(width, height);
         p.gravity = Gravity.TOP | Gravity.START;

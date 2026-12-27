@@ -76,8 +76,8 @@ use its lists and tools, never write your own debloat lists or scripts here, and
 - Ask the questions above, plus:
   - the **6 dock apps**, checking each package with `pm list packages`, because names differ by brand
     (e.g. `com.apple.atve.sony.appletv`);
-  - the palette (Grafite, Notte blu, Giorno, or automatic: `Auto Grafite` / `Auto Notte blu`, Day from sunrise to
-    sunset);
+  - the colour (Salvia, Oceano, Corallo, Ametista or Grafite: sage, ocean, coral, amethyst, graphite) and whether the
+    screen is dark, light, or light only by day;
   - whether to use the Sipario screen saver.
 
 ### 3. Back up and debloat
@@ -92,7 +92,9 @@ use its lists and tools, never write your own debloat lists or scripts here, and
   - `dock`: at most 6 installed packages;
   - `hidden`: apps to keep off Home;
   - `live_tv`: the live TV package, e.g. `com.sony.dtv.tvx` on Sony or `com.mediatek.wwtv.tvcenter` on many MediaTek sets;
-  - `palette`, `sipario_palette`;
+  - `color`; `palette` with the older names (`Auto Grafite`, `Giorno`…) still sets dark, light or by day;
+  - optional `scenes`, up to 4, each `{"name", "icon": "film"|"game"|"disc"|"moon"|"music"|"tv", "line", "open"}`: `open`
+    is a target as in `keys`, plus `hdmi:<n>` for an input. Add only what you tried on the TV;
   - optional `lines` for apps without a built-in description;
   - optional `keys`, for remote buttons that stop working once the stock launcher is off (on Google TV sticks the
     gear sends `KEYCODE_NOTIFICATION` 83, which only launcherx handles) or that open a disabled app (YouTube's
@@ -187,11 +189,13 @@ Fire OS keeps Amazon's Home whatever you set: `set-home-activity` answers `Succe
     install script grants them over ADB, and the app never reads the location.
 - **No libraries and no Gradle:** plain Java and Android views, built by `build.sh`, with `minSdk` 26.
 - **Light:**
-  - the APK stays under 256 KB (about 180 KB today);
+  - the APK stays under 256 KB (about 210 KB today);
   - Home stays under 40 MB of RAM about a minute after start on a real TV (about 22 MB on a Sony BRAVIA VH1);
   - load app banners lazily, only for the tiles on screen.
-- **Layout follows the mockup:** sizes are in pixels of a 1920×1080 TV, scaled with `Ui.px()`. The design is neutral:
-  graphite ground, white focus, colour only from the apps' own banners, the Figtree font.
+- **Layout follows the mockup:** sizes are in pixels of a 1920×1080 TV, scaled with `Ui.px()`. Every colour
+  comes from the one chosen (`Palette`): the accent marks only what is in focus, its quiet container what matters next.
+  In focus a shape changes inside a ring; views take their colours when they draw, so that they can change live. The
+  font is Figtree.
 - **Every user-facing text** goes in `app/res/values/strings.xml` (English, the default) **and**
   `app/res/values-it/strings.xml` (Italian), never inline in Java. Text that starts with a space needs quotes in the
   XML (`" · on"`), or Android drops the space.

@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.KeyEvent;
+import android.widget.Toast;
 
 /**
  * Remote buttons handed over by the app in front, for where KeyService filters nothing. An app that gets a button it
@@ -46,6 +47,14 @@ public final class KeyActivity extends Activity {
         } else if ("apps".equals(target)) {
             Intent i = new Intent(c, AppsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             try { c.startActivity(i); } catch (ActivityNotFoundException ignored) { }
+        } else if ("scenes".equals(target)) {
+            c.startActivity(new Intent(c, ScenesActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } else if ("sipario".equals(target)) {
+            c.startActivity(new Intent(c, SiparioActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } else if (target.matches("hdmi:[1-9]")) {
+            Panels.Input in = Panels.hdmi(c, target.charAt(5) - '0');
+            if (in != null) Panels.switchTo(c, in, Config.get(c).liveTv);
+            else Toast.makeText(c, c.getString(R.string.no_inputs), Toast.LENGTH_SHORT).show();
         } else if (target.contains("://")) {
             // A link to one screen of an app, e.g. the live TV app's programme guide.
             Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(target)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

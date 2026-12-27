@@ -251,6 +251,7 @@ public final class KeyService extends AccessibilityService {
     private static final Panels.Host NOBODY = new Panels.Host() {
         @Override public void openNetwork() { }
         @Override public void openInputs() { }
+        @Override public void openScene(String target) { }
         @Override public void close() { }
     };
 

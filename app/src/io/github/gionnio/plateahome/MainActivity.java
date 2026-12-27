@@ -1,15 +1,18 @@
 package io.github.gionnio.plateahome;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
@@ -23,13 +26,14 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * La Home di Platea Home: ora e data, tre pulsanti tondi, il top shelf testuale (categoria, nome, una riga),
- * il dock a 6 app e una riga attenuata con le altre app e "Tutte le app". Nessuna rete, nessuna immagine di sfondo.
+ * Home: the date and three buttons, the app in focus written large, the dock with 6 apps and a row of round icons with
+ * the other apps, the TV's settings and "All apps". On the right a flower with the time or, on Platea, what there is to
+ * go on watching. No network, no background pictures.
  */
 public final class MainActivity extends Activity implements TileView.Listener, Panels.Host {
     static final String EXTRA_PLACE = "io.github.gionnio.plateahome.PLACE";
-    private static final int DOCK = 6, ROW = 5;
-    private static final float LEFT = 112, TILE_W = 256, TILE_H = 144, GAP = 32;
+    private static final int DOCK = 6, ROW = 6;
+    private static final float LEFT = 112, ICON = 118, CELL = 212;
 
     private Ui ui;
     private Palette pal;
@@ -37,7 +41,16 @@ public final class MainActivity extends Activity implements TileView.Listener, P
     private final List<String> dock = new ArrayList<>();
 
     private TextView clock, date, eyebrow, name, line;
-    private LinearLayout dockRow, moreRow;
+    private LinearLayout dockRow, moreRow, cards;
+    private FlowerClock flower;
+    private final ResumeCard[] resume = new ResumeCard[2];
+    private final GradientDrawable dockBox = new GradientDrawable(), chipBox = new GradientDrawable();
+    /** The names under the round icons, in the order of rowTiles. */
+    private final List<TextView> names = new ArrayList<>();
+    /** The dock tile the right side of the screen is about: the cards belong to Platea's. */
+    private boolean onPlatea;
+    private ValueAnimator tinting;
+    private android.database.ContentObserver watcher;
     private final List<TileView> dockTiles = new ArrayList<>(), rowTiles = new ArrayList<>();
 
     private int moving = -1;
@@ -56,6 +69,7 @@ public final class MainActivity extends Activity implements TileView.Listener, P
     private View sheet;
     private View beforeSheet;
     private String paletteName;
+    private boolean following;
     private Map<String, List<String>> folders = new LinkedHashMap<>();
     /** La cartella aperta sopra la Home, le sue tessere e la tessera da cui la si è aperta. */
     private FrameLayout folderPanel;
@@ -78,13 +92,14 @@ public final class MainActivity extends Activity implements TileView.Listener, P
         super.onCreate(b);
         ui = new Ui(this);
         paletteName = Store.effective(this);
+        shown = paletteName;
         pal = Palette.of(paletteName);
+        following = Store.follow(this);
         build();
     }
 
     private void build() {
         screen = new FrameLayout(this);
-        screen.setBackgroundColor(pal.ground);
         FrameLayout root = new FrameLayout(this);
         home = root;
         root.setClipChildren(false);
@@ -94,71 +109,165 @@ public final class MainActivity extends Activity implements TileView.Listener, P
         head.setOrientation(LinearLayout.HORIZONTAL);
         // La data poggia sulla stessa linea di base delle cifre dell'ora (non centrata, non in fondo al riquadro).
         head.setBaselineAligned(true);
-        clock = ui.text("", 38, pal.text, 300);
-        date = ui.text("", 20, pal.ter, 500);
-        LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(-2, -2);
-        dp.leftMargin = ui.px(18);
+        clock = ui.text("", 40, pal.text, 600);
+        clock.setPadding(0, 0, ui.px(18), 0);
+        date = ui.text("", 26, pal.sec, 500);
         head.addView(clock);
-        head.addView(date, dp);
+        head.addView(date);
 
         // Ora e pulsanti nella stessa riga, centrati sulla stessa linea orizzontale.
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setBaselineAligned(false);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setClipChildren(false);
-        bar.setClipToPadding(false);
         bar.addView(head, new LinearLayout.LayoutParams(-2, -2));
         bar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-        FrameLayout.LayoutParams barp = new FrameLayout.LayoutParams(-1, ui.px(60));
-        barp.gravity = Gravity.TOP | Gravity.START;
-        barp.leftMargin = ui.px(LEFT);
-        barp.rightMargin = ui.px(LEFT);
-        barp.topMargin = ui.px(50);
-        root.addView(bar, barp);
-
-        LinearLayout buttons = new LinearLayout(this);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-        buttons.setClipChildren(false);
-        IconButton inputs = new IconButton(this, ui, pal, IconButton.INPUTS, getString(R.string.inputs));
-        IconButton net = new IconButton(this, ui, pal, IconButton.NETWORK, getString(R.string.network));
-        IconButton gear = new IconButton(this, ui, pal, IconButton.SETTINGS, getString(R.string.settings));
-        inputs.setOnClickListener(v -> openInputs());
+        boolean scenes = !Scenes.of(this).isEmpty();
+        IconButton first = new IconButton(this, ui, pal, scenes ? IconButton.SCENES : IconButton.INPUTS,
+                getString(scenes ? R.string.scenes : R.string.inputs), IconButton.FIRST);
+        IconButton net = new IconButton(this, ui, pal, IconButton.NETWORK, getString(R.string.network), IconButton.MIDDLE);
+        IconButton quick = new IconButton(this, ui, pal, IconButton.TUNE, getString(R.string.quick_settings), IconButton.LAST);
+        first.setOnClickListener(v -> { if (scenes) startActivity(new Intent(this, ScenesActivity.class)); else openInputs(); });
         net.setOnClickListener(v -> openNetwork());
-        gear.setOnClickListener(v -> openSheet(Panels.quick(this, ui, pal, this)));
-        for (IconButton btn : new IconButton[]{inputs, net, gear}) {
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ui.px(56), ui.px(56));
-            lp.leftMargin = ui.px(16);
-            buttons.addView(btn, lp);
+        quick.setOnClickListener(v -> openSheet(Panels.quick(this, ui, pal, this)));
+        for (IconButton btn : new IconButton[]{first, net, quick}) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ui.px(84), ui.px(64));
+            if (btn != first) lp.leftMargin = ui.px(4);
+            bar.addView(btn, lp);
         }
-        bar.addView(buttons, new LinearLayout.LayoutParams(-2, -2));
+        FrameLayout.LayoutParams barp = new FrameLayout.LayoutParams(-1, ui.px(64), Gravity.TOP | Gravity.START);
+        barp.leftMargin = barp.rightMargin = ui.px(LEFT);
+        barp.topMargin = ui.px(48);
+        root.addView(bar, barp);
 
         LinearLayout shelf = new LinearLayout(this);
         shelf.setOrientation(LinearLayout.VERTICAL);
-        eyebrow = ui.text("", 18, pal.ter, 600);
-        eyebrow.setLetterSpacing(0.18f);
-        name = ui.text("", 104, pal.text, 600);
+        eyebrow = ui.text("", 24, pal.onChip, 600);
+        eyebrow.setPadding(ui.px(20), ui.px(10), ui.px(20), ui.px(10));
+        chipBox.setCornerRadius(ui.px(14));
+        eyebrow.setBackground(chipBox);
+        name = ui.text("", 122, pal.text, 600);
         name.setLetterSpacing(-0.03f);
-        line = ui.text("", 28, pal.sec, 400);
-        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, -2);
-        np.topMargin = ui.px(18);
-        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(-1, -2);
-        lp2.topMargin = ui.px(18);
-        shelf.addView(eyebrow);
+        name.setGravity(Gravity.CENTER_VERTICAL);
+        line = ui.text("", 31, pal.sec, 400);
+        shelf.addView(eyebrow, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, ui.px(150));
+        np.topMargin = ui.px(10);
         shelf.addView(name, np);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(-1, -2);
+        lp2.topMargin = ui.px(8);
         shelf.addView(line, lp2);
-        root.addView(shelf, ui.at(LEFT, 296, ui.px(1500), -2));
+        root.addView(shelf, ui.at(LEFT, 186, ui.px(WIDE_SHELF), -2));
 
-        dockRow = row(root, 640);
-        moreRow = row(root, 900);
-        moreRow.setAlpha(0.5f);
-        for (int i = 0; i < DOCK; i++) dockTiles.add(tile(dockRow));
-        for (int i = 0; i <= ROW; i++) rowTiles.add(tile(moreRow));
+        flower = new FlowerClock(this, ui, pal, false);
+        FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(ui.px(292), ui.px(292), Gravity.TOP | Gravity.END);
+        fp.topMargin = ui.px(172);
+        fp.rightMargin = ui.px(LEFT);
+        root.addView(flower, fp);
+        cards = new LinearLayout(this);
+        cards.setOrientation(LinearLayout.HORIZONTAL);
+        cards.setClipChildren(false);
+        for (int i = 0; i < resume.length; i++) {
+            final ResumeCard card = resume[i] = new ResumeCard(this, ui, pal, i == 0);
+            card.setOnClickListener(v -> card.item.open(this));
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ui.px(i == 0 ? 500 : 340), ui.px(292));
+            if (i > 0) cp.leftMargin = ui.px(24);
+            cards.addView(card, cp);
+        }
+        cards.setVisibility(View.GONE);
+        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(-2, ui.px(292), Gravity.TOP | Gravity.END);
+        cp.topMargin = ui.px(172);
+        cp.rightMargin = ui.px(LEFT);
+        root.addView(cards, cp);
+
+        dockRow = row();
+        dockRow.setPadding(ui.px(26), ui.px(26), ui.px(26), ui.px(26));
+        dockBox.setCornerRadius(ui.px(56));
+        dockRow.setBackground(dockBox);
+        FrameLayout.LayoutParams dp = new FrameLayout.LayoutParams(-1, ui.px(200), Gravity.TOP);
+        dp.leftMargin = dp.rightMargin = ui.px(LEFT);
+        dp.topMargin = ui.px(528);
+        root.addView(dockRow, dp);
+        // Six tiles fill the dock: 1696 less the padding, in 6 widths of 250 and 5 gaps.
+        for (int i = 0; i < DOCK; i++) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ui.px(250), ui.px(148));
+            if (i > 0) lp.leftMargin = ui.px(28.8f);
+            TileView t = tile(TileView.WIDE);
+            dockRow.addView(t, lp);
+            dockTiles.add(t);
+        }
+
+        moreRow = row();
+        FrameLayout.LayoutParams mp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
+        // Eight cells are as wide as the dock.
+        mp.leftMargin = mp.rightMargin = ui.px(LEFT);
+        mp.topMargin = ui.px(806);
+        root.addView(moreRow, mp);
+        for (int i = 0; i < ROW + 2; i++) {
+            LinearLayout cell = new LinearLayout(this);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setGravity(Gravity.CENTER_HORIZONTAL);
+            cell.setClipChildren(false);
+            TileView t = tile(TileView.ROUND);
+            cell.addView(t, new LinearLayout.LayoutParams(ui.px(ICON), ui.px(ICON)));
+            TextView l = ui.text("", 25, pal.text, 500);
+            l.setGravity(Gravity.CENTER_HORIZONTAL);
+            l.setPadding(ui.px(8), 0, ui.px(8), 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.topMargin = ui.px(18);
+            cell.addView(l, lp);
+            moreRow.addView(cell, new LinearLayout.LayoutParams(ui.px(CELL), -2));
+            rowTiles.add(t);
+            names.add(l);
+        }
 
         screen.setClipChildren(false);
         screen.addView(root, new FrameLayout.LayoutParams(-1, -1));
+        tint();
         setContentView(screen);
     }
+
+    /** With the cards on the right the name has less room than beside the flower. */
+    private static final float WIDE_SHELF = 1340, NARROW_SHELF = 780;
+
+    // ---- colore ------------------------------------------------------------------------------
+
+    /** Gives the views that hold a colour of their own the palette's, and redraws the ones that read it while drawing. */
+    private void tint() {
+        screen.setBackgroundColor(pal.ground);
+        dockBox.setColor(pal.surface);
+        chipBox.setColor(pal.chip);
+        eyebrow.setTextColor(pal.onChip);
+        for (TextView t : new TextView[]{clock, name}) t.setTextColor(pal.text);
+        for (TextView t : new TextView[]{date, line}) t.setTextColor(pal.sec);
+        for (int i = 0; i < names.size(); i++) names.get(i).setTextColor(rowTiles.get(i).isFocused() ? pal.focus : pal.text);
+        redraw(home);
+    }
+
+    private static void redraw(View v) {
+        v.invalidate();
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) redraw(((ViewGroup) v).getChildAt(i));
+    }
+
+    /** "Follow the app": Home takes on the colour of the app in focus. */
+    private void follow(TileView t) {
+        if (!Store.follow(this)) return;
+        String color = Store.shade(this, t.app == null ? Store.color(this) : t.app.color());
+        if (color.equals(shown)) return;
+        shown = color;
+        if (tinting != null) tinting.cancel();
+        Palette to = Palette.of(color);
+        if (Store.reducedMotion(this)) { pal.set(to); tint(); return; }
+        Palette from = Palette.of(color);
+        from.set(pal);
+        tinting = ValueAnimator.ofFloat(0, 1);
+        tinting.setDuration(320);
+        tinting.addUpdateListener(v -> { pal.mix(from, to, (float) v.getAnimatedValue()); tint(); });
+        tinting.start();
+    }
+
+    /** The palette on screen, by name: the chosen one, or the focused app's with "Follow the app". */
+    private String shown;
 
     // ---- pannelli laterali -------------------------------------------------------------------
 
@@ -186,21 +295,20 @@ public final class MainActivity extends Activity implements TileView.Listener, P
 
     @Override public void openInputs() { openSheet(Panels.inputs(this, ui, pal, Config.get(this).liveTv, this)); }
 
-    private LinearLayout row(FrameLayout root, float top) {
+    @Override public void openScene(String target) { close(); KeyActivity.run(this, target); }
+
+    private LinearLayout row() {
         LinearLayout r = new LinearLayout(this);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setClipChildren(false);
         r.setClipToPadding(false);
-        root.addView(r, ui.at(LEFT, top, -2, ui.px(TILE_H)));
         return r;
     }
 
-    private TileView tile(LinearLayout parent) {
-        TileView t = new TileView(this, ui, pal);
+    private TileView tile(int form) {
+        TileView t = new TileView(this, ui, pal, form);
+        t.setId(View.generateViewId());
         t.setListener(this);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ui.px(TILE_W), ui.px(TILE_H));
-        if (parent.getChildCount() > 0) lp.leftMargin = ui.px(GAP);
-        parent.addView(t, lp);
         return t;
     }
 
@@ -216,14 +324,19 @@ public final class MainActivity extends Activity implements TileView.Listener, P
             registerReceiver(packages, f);
             receiversOn = true;
         }
-        if (!Store.effective(this).equals(paletteName)) { recreate(); return; }
+        if (!Store.effective(this).equals(paletteName) || Store.follow(this) != following) { recreate(); return; }
         updateClock();
         if (sheet == null) reload();
+        loadResume();
+        if (watcher == null) watcher = Resume.watch(this, this::loadResume);
         if (pendingPlace != null) { String p = pendingPlace; pendingPlace = null; startPlace(p); }
     }
 
+    private void loadResume() { Resume.load(this, items -> { if (!isDestroyed()) showSide(onPlatea); }); }
+
     @Override protected void onPause() {
         super.onPause();
+        if (watcher != null) { getContentResolver().unregisterContentObserver(watcher); watcher = null; }
         if (menu != null) menu.dismiss();
         if (moving >= 0) endMove(false);
         if (placing != null) endPlace(false);
@@ -248,7 +361,46 @@ public final class MainActivity extends Activity implements TileView.Listener, P
     private void updateClock() {
         clock.setText(Ui.clock());
         date.setText(Ui.today(this));
+        flower.update();
     }
+
+    /** The right side: on Platea what there is to go on watching, and the time moves to the corner; else the flower. */
+    private void showSide(boolean platea) {
+        onPlatea = platea;
+        List<Resume.Item> items = Resume.last;
+        boolean show = platea && !items.isEmpty() && moving < 0 && placing == null;
+        View f = getCurrentFocus();
+        for (int i = 0; i < resume.length; i++) {
+            if (i < items.size()) resume[i].bind(items.get(i));
+            resume[i].setVisibility(i < items.size() ? View.VISIBLE : View.GONE);
+        }
+        // Up from Platea goes to the cards, and Down from them back to Platea and not to the tile below.
+        for (TileView t : dockTiles) t.setNextFocusUpId(View.NO_ID);
+        int at = dock.indexOf(Resume.PLATEA);
+        if (show && at >= 0) {
+            if (resume[0].getId() == View.NO_ID) for (ResumeCard c : resume) c.setId(View.generateViewId());
+            dockTiles.get(at).setNextFocusUpId(resume[0].getId());
+            for (ResumeCard c : resume) c.setNextFocusDownId(dockTiles.get(at).getId());
+        }
+        if (!show && f instanceof ResumeCard && at >= 0) dockTiles.get(at).requestFocus();
+        clock.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show == (cards.getVisibility() == View.VISIBLE)) return;
+        swap(show ? cards : flower, show ? flower : cards);
+        View shelf = (View) name.getParent();
+        shelf.getLayoutParams().width = ui.px(show ? NARROW_SHELF : WIDE_SHELF);
+        shelf.requestLayout();
+        fit();
+    }
+
+    private void swap(View in, View out) {
+        out.setVisibility(View.GONE);
+        in.setVisibility(View.VISIBLE);
+        in.setAlpha(0);
+        in.animate().alpha(1).setDuration(Store.reducedMotion(this) ? 0 : 200).start();
+    }
+
+    /** A long name gets smaller before it gets cut. */
+    private void fit() { ui.fit(name, 122, 64, cards.getVisibility() == View.VISIBLE ? NARROW_SHELF : WIDE_SHELF); }
 
     /** Ricarica app, dock e riga, tenendo il focus dov'era. */
     private void reload() {
@@ -265,7 +417,7 @@ public final class MainActivity extends Activity implements TileView.Listener, P
         View target = focusDock >= 0 && focusDock < dock.size() ? dockTiles.get(focusDock)
                 : focusRow >= 0 && rowTiles.get(focusRow).getVisibility() == View.VISIBLE ? rowTiles.get(focusRow)
                 : f != null && !(f instanceof TileView) ? f
-                : dock.isEmpty() ? rowTiles.get(ROW) : dockTiles.get(0);
+                : dock.isEmpty() ? rowTiles.get(ROW + 1) : dockTiles.get(0);
         target.requestFocus();
         if (target instanceof TileView) onTileFocus((TileView) target, true);
     }
@@ -279,14 +431,19 @@ public final class MainActivity extends Activity implements TileView.Listener, P
             if (!dock.contains(a.pkg) && !hidden.contains(a.pkg) && Folders.of(folders, a.pkg) == null) rest.add(a);
         for (int i = 0; i < ROW; i++) {
             TileView t = rowTiles.get(i);
-            if (i >= rest.size()) { t.setVisibility(View.GONE); continue; }
+            if (i >= rest.size()) { t.setVisibility(View.GONE); cell(i).setVisibility(View.GONE); continue; }
             Object o = rest.get(i);
             if (o instanceof String) t.bindFolder((String) o, Folders.apps(apps, folders.get(o)));
             else t.bind((Apps.App) o, false);
             t.setVisibility(View.VISIBLE);
+            cell(i).setVisibility(View.VISIBLE);
         }
-        rowTiles.get(ROW).bind(null, true);
+        rowTiles.get(ROW).bindSettings();
+        rowTiles.get(ROW + 1).bind(null, true);
+        for (int i = 0; i < names.size(); i++) names.get(i).setText(rowTiles.get(i).label());
     }
+
+    private View cell(int i) { return (View) rowTiles.get(i).getParent(); }
 
     private void bindDock() {
         for (int i = 0; i < DOCK; i++) {
@@ -299,11 +456,20 @@ public final class MainActivity extends Activity implements TileView.Listener, P
     // ---- top shelf ---------------------------------------------------------------------------
 
     @Override public void onTileFocus(TileView t, boolean focused) {
+        int r = rowTiles.indexOf(t);
+        if (r >= 0) {
+            names.get(r).setTextColor(focused ? pal.focus : pal.text);
+            names.get(r).setTypeface(ui.face(focused ? 700 : 500));
+        }
         if (!focused || moving >= 0 || placing != null) return;
-        boolean inRow = rowTiles.contains(t);
-        moreRow.animate().alpha(inRow ? 1f : 0.5f).setDuration(160).start();
+        showSide(t.app != null && Resume.PLATEA.equals(t.app.pkg));
+        follow(t);
         if (t.allApps) {
             shelf(getString(R.string.all_apps_kind), getString(R.string.apps_title), getString(R.string.apps_installed, apps.size()));
+            return;
+        }
+        if (t.tvSettings) {
+            shelf(getString(R.string.tv_settings_kind), getString(R.string.settings), getString(R.string.tv_settings_line));
             return;
         }
         if (t.folder != null) {
@@ -325,9 +491,24 @@ public final class MainActivity extends Activity implements TileView.Listener, P
     }
 
     private void shelf(String kind, String title, String text) {
-        eyebrow.setText(kind.toUpperCase(Locale.getDefault()));
+        eyebrow.setVisibility(kind.isEmpty() ? View.INVISIBLE : View.VISIBLE);
+        eyebrow.setText(sentence(kind));
         name.setText(title);
+        fit();
         line.setText(text);
+    }
+
+    /** "MEDIA CENTER" from the lists of kinds becomes "Media center"; TV, HDMI and other short names stay as they are. */
+    static String sentence(String kind) {
+        if (!kind.equals(kind.toUpperCase(Locale.getDefault()))) return kind;
+        StringBuilder b = new StringBuilder();
+        for (String w : kind.split(" ")) {
+            boolean first = b.length() == 0, acronym = w.equals("TV") || w.equals("HDMI");
+            if (!first) b.append(' ');
+            String low = w.toLowerCase(Locale.getDefault());
+            b.append(acronym ? w : first && !low.isEmpty() ? w.substring(0, 1) + low.substring(1) : low);
+        }
+        return b.toString();
     }
 
     // ---- tasti: OK apre, OK tenuto apre il menu, Sposta ------------------------------------
@@ -407,19 +588,28 @@ public final class MainActivity extends Activity implements TileView.Listener, P
                 return true;
             }
         }
+        // The ends of a row are ends: without this, Right on the last icon jumps up to the buttons in the corner.
+        if (code == KeyEvent.KEYCODE_DPAD_RIGHT && (f == rowTiles.get(ROW + 1) || !dock.isEmpty() && f == dockTiles.get(dock.size() - 1))
+                || code == KeyEvent.KEYCODE_DPAD_LEFT && (f == dockTiles.get(0) || f == firstInRow())) return true;
         if (code == KeyEvent.KEYCODE_BACK) return true;   // la Home non va "indietro"
         return super.dispatchKeyEvent(e);
+    }
+
+    private View firstInRow() {
+        for (TileView t : rowTiles) if (t.getVisibility() == View.VISIBLE) return t;
+        return null;
     }
 
     private void openTile(TileView t) {
         if (t.folder != null) openFolder(t.folder);
         else if (t.allApps) startActivity(new Intent(this, AppsActivity.class));
+        else if (t.tvSettings) Apps.action(this, Settings.ACTION_SETTINGS);
         else if (t.app != null) Apps.open(this, t.app.pkg);
     }
 
     private void showMenu(TileView t) {
         if (t.folder != null) { folderMenu(t); return; }
-        if (t.allApps || t.app == null) return;
+        if (t.app == null) return;
         final String pkg = t.app.pkg;
         if (folderTiles.contains(t)) { inFolderMenu(t); return; }
         int index = dockTiles.indexOf(t);
@@ -510,11 +700,10 @@ public final class MainActivity extends Activity implements TileView.Listener, P
         movingBackup = new ArrayList<>(dock);
         for (int i = 0; i < dock.size(); i++) {
             TileView t = dockTiles.get(i);
-            t.moving = i == index;
             t.setAlpha(i == index ? 1f : 0.55f);
-            if (i == index) t.lift(1.1f, -ui.px(34), -1.5f); else t.lift(1f, 0, 0);
-            t.invalidate();
+            t.carry(i == index);
         }
+        showSide(false);
         dockTiles.get(index).requestFocus();
         shelf(getString(R.string.move_kind), dockTiles.get(index).label(), getString(R.string.move_hint));
     }
@@ -525,12 +714,13 @@ public final class MainActivity extends Activity implements TileView.Listener, P
         String p = dock.remove(moving);
         dock.add(to, p);
         TileView from = dockTiles.get(moving), dest = dockTiles.get(to);
-        from.moving = false; from.setAlpha(0.55f); from.lift(1f, 0, 0);
+        from.setAlpha(0.55f);
         moving = to;
         for (int i = 0; i < dock.size(); i++) dockTiles.get(i).bind(Apps.find(apps, dock.get(i)), false);
-        dest.moving = true; dest.setAlpha(1f); dest.lift(1.1f, -ui.px(34), -1.5f);
+        dest.setAlpha(1f);
         dest.requestFocus();
-        from.invalidate(); dest.invalidate();
+        from.carry(false);
+        dest.carry(true);
     }
 
     private void endMove(boolean keep) {
@@ -539,7 +729,7 @@ public final class MainActivity extends Activity implements TileView.Listener, P
         if (keep) { Store.setDock(this, dock); unhide(adding); if (adding != null) Folders.remove(this, adding); }
         else { dock.clear(); dock.addAll(movingBackup); }
         adding = null;
-        for (TileView t : dockTiles) { t.moving = false; t.setAlpha(1f); t.lift(1f, 0, 0); t.invalidate(); }
+        for (TileView t : dockTiles) { t.setAlpha(1f); t.carry(false); }
         reload();
         if (at >= 0 && at < dock.size()) dockTiles.get(at).requestFocus();
     }
@@ -571,11 +761,10 @@ public final class MainActivity extends Activity implements TileView.Listener, P
             TileView t = dockTiles.get(i);
             boolean on = i == placeSlot;
             t.bind(on ? app : Apps.find(apps, dock.get(i)), false);
-            t.moving = on;
             t.setAlpha(on ? 1f : 0.55f);
-            if (on) t.lift(1.1f, -ui.px(34), -1.5f); else t.lift(1f, 0, 0);
-            t.invalidate();
+            t.carry(on);
         }
+        showSide(false);
         dockTiles.get(placeSlot).requestFocus();
         Apps.App old = Apps.find(apps, dock.get(placeSlot));
         shelf(getString(R.string.replace_kind), app == null ? "" : app.label, getString(R.string.replace_hint, old == null ? "" : old.label));
@@ -586,7 +775,7 @@ public final class MainActivity extends Activity implements TileView.Listener, P
         if (keep) { dock.set(placeSlot, placing); Store.setDock(this, dock); unhide(placing); Folders.remove(this, placing); }
         placing = null;
         placeSlot = -1;
-        for (TileView t : dockTiles) { t.moving = false; t.setAlpha(1f); t.lift(1f, 0, 0); t.invalidate(); }
+        for (TileView t : dockTiles) { t.setAlpha(1f); t.carry(false); }
         reload();
         if (at >= 0 && at < dock.size()) dockTiles.get(at).requestFocus();
     }

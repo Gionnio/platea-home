@@ -143,6 +143,41 @@ final class Folders {
     }
 
     /**
+     * One app in a grid: its round icon and under it the name, with a dot if it is in the dock.
+     */
+    static void cell(Activity a, Ui ui, Palette pal, GridLayout grid, TileView t, String name, boolean inDock) {
+        LinearLayout cell = new LinearLayout(a);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER_HORIZONTAL);
+        cell.setClipChildren(false);
+        cell.addView(t, new LinearLayout.LayoutParams(ui.px(148), ui.px(148)));
+        LinearLayout cap = new LinearLayout(a);
+        cap.setGravity(Gravity.CENTER_VERTICAL);
+        if (inDock) {
+            View dot = new View(a);
+            dot.setBackground(Sheet.box(pal.focus, ui.px(6)));
+            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(ui.px(10), ui.px(10));
+            dl.rightMargin = ui.px(10);
+            cap.addView(dot, dl);
+        }
+        TextView label = ui.text(name, 25, pal.text, 500);
+        label.setMaxWidth(ui.px(230));
+        cap.addView(label, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.topMargin = ui.px(18);
+        cell.addView(cap, lp);
+        t.setListener((tile, gained) -> {
+            label.setTextColor(gained ? pal.focus : pal.text);
+            label.setTypeface(ui.face(gained ? 700 : 500));
+        });
+        GridLayout.LayoutParams gp = new GridLayout.LayoutParams();
+        // Six columns share the page's width.
+        gp.width = ui.px(1696) / 6;
+        gp.bottomMargin = ui.px(52);
+        grid.addView(cell, gp);
+    }
+
+    /**
      * La cartella aperta sopra la pagina: nome grande, le sue app 6 per riga con il nome sotto. Le tessere finiscono in
      * {@code tiles}; i tasti li gestisce l'attività (OK apre, OK tenuto il menu, Indietro chiude).
      */
@@ -159,10 +194,11 @@ final class Folders {
         col.setClipChildren(false);
         col.setClipToPadding(false);
         col.setPadding(ui.px(112), ui.px(140), ui.px(112), ui.px(96));
-        TextView eyebrow = ui.text(a.getString(R.string.folder_kind).toUpperCase(java.util.Locale.getDefault()), 18, pal.ter, 600);
-        eyebrow.setLetterSpacing(0.18f);
+        TextView eyebrow = ui.text(a.getString(R.string.folder_kind), 24, pal.onChip, 600);
+        eyebrow.setPadding(ui.px(20), ui.px(10), ui.px(20), ui.px(10));
+        eyebrow.setBackground(Sheet.box(pal.chip, ui.px(14)));
         col.addView(eyebrow, new LinearLayout.LayoutParams(-2, -2));
-        TextView title = ui.text(label(a, key), 72, pal.text, 600);
+        TextView title = ui.text(label(a, key), 92, pal.text, 600);
         title.setLetterSpacing(-0.03f);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);
         tp.topMargin = ui.px(12);
@@ -172,35 +208,16 @@ final class Folders {
         grid.setColumnCount(6);
         grid.setClipChildren(false);
         grid.setClipToPadding(false);
-        int w = ui.px(256), h = ui.px(144);
-        for (int i = 0; i < apps.size(); i++) {
-            Apps.App app = apps.get(i);
-            LinearLayout cell = new LinearLayout(a);
-            cell.setOrientation(LinearLayout.VERTICAL);
-            cell.setClipChildren(false);
-            TileView t = new TileView(a, ui, pal);
+        for (Apps.App app : apps) {
+            TileView t = new TileView(a, ui, pal, TileView.ROUND);
             t.bind(app, false);
-            cell.addView(t, new LinearLayout.LayoutParams(w, h));
-            TextView lbl = ui.text(app.label, 19, pal.ter, 400);
-            lbl.setGravity(Gravity.CENTER_HORIZONTAL);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, -2);
-            lp.topMargin = ui.px(12);
-            cell.addView(lbl, lp);
-            t.setListener((tile, gained) -> {
-                lbl.setTextColor(gained ? pal.text : pal.ter);
-                lbl.setTypeface(ui.face(gained ? 600 : 400));
-            });
-            GridLayout.LayoutParams gp = new GridLayout.LayoutParams();
-            gp.width = w;
-            gp.rightMargin = (i % 6 == 5) ? 0 : ui.px(32);
-            gp.bottomMargin = ui.px(40);
-            grid.addView(cell, gp);
+            cell(a, ui, pal, grid, t, app.label, false);
             tiles.add(t);
         }
         LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, -2);
         gl.topMargin = ui.px(56);
         col.addView(grid, gl);
-        TextView hint = ui.text(a.getString(R.string.folder_hint), 20, pal.ter, 500);
+        TextView hint = ui.text(a.getString(R.string.folder_hint), 24, pal.sec, 500);
         LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-2, -2);
         hp.topMargin = ui.px(12);
         col.addView(hint, hp);

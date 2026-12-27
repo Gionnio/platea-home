@@ -1,24 +1,32 @@
 package io.github.gionnio.plateahome;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.Drawable;
 import android.view.View;
-import android.view.ViewOutlineProvider;
+import android.view.animation.OvershootInterpolator;
 
-/** Una tessera 16:9: il banner dell'app (o l'icona su fondo neutro), angoli arrotondati, focus bianco che la solleva. */
+/**
+ * An app to open. In the dock a wide tile with the app's banner; elsewhere its round icon. In focus the shape changes
+ * (the wide tile rounds off, the round one squares up) inside a ring of the accent, with a gap between the two.
+ */
 final class TileView extends View {
     interface Listener { void onTileFocus(TileView tile, boolean focused); }
+
+    static final int WIDE = 0, ROUND = 1;
 
     Apps.App app;
     /** Tessera speciale "Tutte le app" (app == null). */
     boolean allApps;
-    /** In modalità Sposta: sollevata, inclinata, con le frecce ai lati. */
+    /** The TV's settings, beside "All apps". */
+    boolean tvSettings;
+    /** In modalità Sposta: sollevata, con le frecce ai lati. */
     boolean moving;
     /** Tessera cartella: la chiave (Folders.KEYS) e le sue app, le prime 4 disegnate in piccolo. */
     String folder;
@@ -26,132 +34,148 @@ final class TileView extends View {
 
     private final Ui ui;
     private final Palette pal;
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path clip = new Path();
-    private final RectF box = new RectF();
-    private final Rect bounds = new Rect();
-    private final float radius;
+    private final int form;
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Path clip = new Path(), small = new Path();
+    private final RectF box = new RectF(), mini = new RectF();
+    /** 0 at rest, 1 in focus; the shape and the ring are drawn from it. */
+    private float on;
+    private ValueAnimator morph;
     private Listener listener;
 
-    TileView(Context c, Ui ui, Palette pal) {
+    TileView(Context c, Ui ui, Palette pal, int form) {
         super(c);
         this.ui = ui;
         this.pal = pal;
-        radius = ui.px(18);
+        this.form = form;
         setFocusable(true);
         setFocusableInTouchMode(true);
-        setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View v, Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
-            }
-        });
     }
 
     void setListener(Listener l) { listener = l; }
 
-    void bind(Apps.App app, boolean allApps) {
+    void bind(Apps.App app, boolean allApps) { bind(app, allApps, false, null, null); }
+
+    void bindFolder(String key, java.util.List<Apps.App> apps) { bind(null, false, false, key, apps); }
+
+    void bindSettings() { bind(null, false, true, null, null); }
+
+    private void bind(Apps.App app, boolean allApps, boolean settings, String folder, java.util.List<Apps.App> apps) {
         this.app = app;
         this.allApps = allApps;
-        this.folder = null;
-        this.folderApps = null;
-        setContentDescription(allApps ? getContext().getString(R.string.all_apps) : app == null ? "" : app.label);
-        invalidate();
-    }
-
-    void bindFolder(String key, java.util.List<Apps.App> apps) {
-        this.app = null;
-        this.allApps = false;
-        this.folder = key;
+        this.tvSettings = settings;
+        this.folder = folder;
         this.folderApps = apps;
-        setContentDescription(Folders.label(getContext(), key));
+        setContentDescription(label());
         invalidate();
     }
 
-    String label() { if (folder != null) return Folders.label(getContext(), folder);
-        return allApps ? getContext().getString(R.string.all_apps) : app == null ? "" : app.label; }
+    String label() {
+        if (folder != null) return Folders.label(getContext(), folder);
+        if (allApps) return getContext().getString(R.string.all_apps);
+        if (tvSettings) return getContext().getString(R.string.settings);
+        return app == null ? "" : app.label;
+    }
 
-    @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
-        clip.reset();
-        box.set(0, 0, w, h);
-        clip.addRoundRect(box, radius, radius, Path.Direction.CW);
+    /** Corner radius for where the shape is between rest and focus. */
+    private float radius(float w, float h) {
+        float t = Math.max(0, Math.min(1, on)), side = Math.min(w, h);
+        if (form == WIDE) return ui.s * 32 + (side / 2 - ui.s * 32) * t;
+        return folder != null ? side * .3f : side / 2 - side * .2f * t;
     }
 
     @Override protected void onDraw(Canvas c) {
         int w = getWidth(), h = getHeight();
+        float rad = radius(w, h);
+        box.set(0, 0, w, h);
+        clip.rewind();
+        clip.addRoundRect(box, rad, rad, Path.Direction.CW);
         c.save();
         c.clipPath(clip);
-        Drawable banner = app == null ? null : app.banner();
-        if (folder != null) {
-            drawFolder(c, w, h);
-        } else if (banner != null) {
-            bounds.set(0, 0, w, h);
-            banner.setBounds(bounds);
-            banner.draw(c);
-        } else {
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(pal.tile);
-            c.drawRect(0, 0, w, h, paint);
-            if (allApps) drawGrid(c, w, h);
-            else if (app != null && app.icon() != null) {
-                int size = Math.round(h * 0.42f);
-                int top = Math.round(h * 0.16f);
+        Drawable banner = form == WIDE && app != null ? app.banner() : null;
+        if (banner != null) cover(c, banner, w, h);
+        else if (form == ROUND && app != null) icon(c, app, 0, 0, w);
+        else {
+            c.drawColor(pal.tile);
+            if (folder != null) drawFolder(c, w);
+            else if (allApps || tvSettings) {
+                float u = Math.min(w, h) * .39f / 24;
+                IconButton.icon(c, paint, mini, allApps ? IconButton.LAUNCHER : IconButton.SETTINGS, w / 2f - 12 * u, h / 2f - 12 * u, u, pal.text);
+            } else if (app != null && app.icon() != null) {
+                int size = Math.round(h * 0.42f), top = Math.round(h * 0.16f);
                 app.icon().setBounds((w - size) / 2, top, (w + size) / 2, top + size);
                 app.icon().draw(c);
                 drawLabel(c, app.label, w, Math.round(h * 0.84f));
             }
-            if (allApps) drawLabel(c, getContext().getString(R.string.all_apps), w, Math.round(h * 0.80f));
         }
         c.restore();
 
-        paint.setStyle(Paint.Style.STROKE);
-        boolean focus = isFocused() || moving;
-        float sw = focus ? ui.px(3) : Math.max(1, ui.px(1));
-        paint.setStrokeWidth(sw);
-        paint.setColor(focus ? pal.focus : pal.line);
-        box.set(sw / 2, sw / 2, w - sw / 2, h - sw / 2);
-        c.drawRoundRect(box, radius, radius, paint);
-
+        if (on > 0.01f) {
+            float sw = ui.s * 5, out = ui.s * 7.5f * on;
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(sw);
+            paint.setColor(pal.focus);
+            paint.setAlpha(Math.round(255 * Math.min(1, on)));
+            box.set(-out, -out, w + out, h + out);
+            c.drawRoundRect(box, rad + out, rad + out, paint);
+            paint.setAlpha(255);
+        }
         if (moving) drawArrows(c, w, h);
     }
 
-    private final RectF mini = new RectF();
-    private final Path miniClip = new Path();
+    /** Fills the tile keeping the picture's proportions; what sticks out is cut. */
+    private static void cover(Canvas c, Drawable d, int w, int h) {
+        int dw = d.getIntrinsicWidth(), dh = d.getIntrinsicHeight(), bw = w, bh = h;
+        if (dw > 0 && dh > 0) {
+            float k = Math.max(w / (float) dw, h / (float) dh);
+            bw = Math.round(dw * k);
+            bh = Math.round(dh * k);
+        }
+        d.setBounds((w - bw) / 2, (h - bh) / 2, (w - bw) / 2 + bw, (h - bh) / 2 + bh);
+        d.draw(c);
+    }
 
-    /** Fondo neutro con le prime 4 app in una griglia 2x2 di mini tessere. */
-    private void drawFolder(Canvas c, int w, int h) {
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(pal.tile);
-        c.drawRect(0, 0, w, h, paint);
-        float pad = ui.px(12), gap = ui.px(8), mw = (w - pad * 2 - gap) / 2f, mh = (h - pad * 2 - gap) / 2f, r = ui.px(7);
+    /** An app's icon filling a square of the given side; the caller cuts it to shape. */
+    private void icon(Canvas c, Apps.App a, float x, float y, float side) {
+        Drawable d = a.icon();
+        int l = Math.round(x), t = Math.round(y), r = Math.round(x + side), b = Math.round(y + side);
+        if (d instanceof AdaptiveIconDrawable) {
+            // The two layers are half as large again as what shows, so that a mask of any shape fits inside.
+            AdaptiveIconDrawable ad = (AdaptiveIconDrawable) d;
+            int more = Math.round(side * .25f);
+            for (Drawable layer : new Drawable[]{ad.getBackground(), ad.getForeground()}) {
+                if (layer == null) continue;
+                layer.setBounds(l - more, t - more, r + more, b + more);
+                layer.draw(c);
+            }
+            return;
+        }
+        if (d == null || !a.iconFull()) {
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(pal.tile);
+            c.drawRect(x, y, x + side, y + side, paint);
+        }
+        if (d == null) return;
+        int in = a.iconFull() ? 0 : Math.round(side * .17f);
+        int dw = Math.max(1, d.getIntrinsicWidth()), dh = Math.max(1, d.getIntrinsicHeight());
+        float room = side - in * 2, k = a.iconFull() ? room / Math.min(dw, dh) : room / Math.max(dw, dh);
+        int hw = Math.round(dw * k / 2), hh = Math.round(dh * k / 2), cx = (l + r) / 2, cy = (t + b) / 2;
+        d.setBounds(cx - hw, cy - hh, cx + hw, cy + hh);
+        d.draw(c);
+    }
+
+    /** The first four apps of a folder, small and round. */
+    private void drawFolder(Canvas c, int w) {
+        float gap = w * .07f, side = (w - gap) * .33f, x0 = (w - side * 2 - gap) / 2;
         int n = folderApps == null ? 0 : Math.min(4, folderApps.size());
-        for (int i = 0; i < 4; i++) {
-            float x = pad + (i % 2) * (mw + gap), y = pad + (i / 2) * (mh + gap);
-            mini.set(x, y, x + mw, y + mh);
-            if (i >= n) {
-                paint.setColor(pal.line);
-                c.drawRoundRect(mini, r, r, paint);
-                continue;
-            }
-            Apps.App a = folderApps.get(i);
+        for (int i = 0; i < n; i++) {
+            float x = x0 + (i % 2) * (side + gap), y = x0 + (i / 2) * (side + gap);
+            mini.set(x, y, x + side, y + side);
             c.save();
-            miniClip.reset();
-            miniClip.addRoundRect(mini, r, r, Path.Direction.CW);
-            c.clipPath(miniClip);
-            Drawable b = a.banner();
-            if (b != null) {
-                b.setBounds(Math.round(x), Math.round(y), Math.round(x + mw), Math.round(y + mh));
-                b.draw(c);
-            } else {
-                paint.setColor(pal.surface);
-                c.drawRect(mini, paint);
-                Drawable ic = a.icon();
-                if (ic != null) {
-                    int s = Math.round(mh * 0.7f);
-                    int cx = Math.round(x + mw / 2), cy = Math.round(y + mh / 2);
-                    ic.setBounds(cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2);
-                    ic.draw(c);
-                }
-            }
+            small.rewind();
+            small.addOval(mini, Path.Direction.CW);
+            c.clipPath(small);
+            icon(c, folderApps.get(i), x, y, side);
             c.restore();
         }
     }
@@ -168,41 +192,43 @@ final class TileView extends View {
         c.drawText(t, w / 2f, baseline, paint);
     }
 
-    private void drawGrid(Canvas c, int w, int h) {
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(ui.px(2.4f));
-        paint.setColor(pal.sec);
-        float cell = ui.px(16), gap = ui.px(8), x0 = (w - cell * 2 - gap) / 2f, y0 = h * 0.22f;
-        for (int r = 0; r < 2; r++)
-            for (int k = 0; k < 2; k++) {
-                float x = x0 + k * (cell + gap), y = y0 + r * (cell + gap);
-                c.drawRoundRect(x, y, x + cell, y + cell, ui.px(3), ui.px(3), paint);
-            }
-    }
-
     private void drawArrows(Canvas c, int w, int h) {
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(ui.px(4));
+        paint.setStrokeWidth(ui.px(5));
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
         paint.setColor(pal.text);
-        float cy = h / 2f, a = ui.px(10), off = ui.px(26);
-        Path p = new Path();
-        p.moveTo(-off + a / 2, cy - a); p.lineTo(-off - a / 2, cy); p.lineTo(-off + a / 2, cy + a);
-        p.moveTo(w + off - a / 2, cy - a); p.lineTo(w + off + a / 2, cy); p.lineTo(w + off - a / 2, cy + a);
-        c.drawPath(p, paint);
+        float cy = h / 2f, a = ui.px(10), off = ui.px(28);
+        small.rewind();
+        small.moveTo(-off + a / 2, cy - a); small.lineTo(-off - a / 2, cy); small.lineTo(-off + a / 2, cy + a);
+        small.moveTo(w + off - a / 2, cy - a); small.lineTo(w + off + a / 2, cy); small.lineTo(w + off - a / 2, cy + a);
+        c.drawPath(small, paint);
     }
 
     @Override protected void onFocusChanged(boolean gained, int direction, Rect previous) {
         super.onFocusChanged(gained, direction, previous);
-        if (!moving) lift(gained ? 1.08f : 1f, gained ? -ui.px(10) : 0, 0);
-        invalidate();
+        shapeTo(gained || moving);
         if (listener != null) listener.onTileFocus(this, gained);
     }
 
-    void lift(float scale, float dy, float rotation) {
-        animate().scaleX(scale).scaleY(scale).translationY(dy).rotation(rotation)
+    private void shapeTo(boolean focused) {
+        float to = focused ? 1 : 0;
+        if (morph != null) morph.cancel();
+        if (Store.reducedMotion(getContext()) || !isAttachedToWindow()) { on = to; invalidate(); return; }
+        if (on == to) return;
+        morph = ValueAnimator.ofFloat(on, to);
+        morph.setDuration(focused ? 260 : 160);
+        if (focused) morph.setInterpolator(new OvershootInterpolator(1.4f));
+        morph.addUpdateListener(v -> { on = (float) v.getAnimatedValue(); invalidate(); });
+        morph.start();
+    }
+
+    /** Move mode: the tile being carried rises, the others wait. */
+    void carry(boolean carried) {
+        moving = carried;
+        shapeTo(carried || isFocused());
+        animate().scaleX(carried ? 1.06f : 1).scaleY(carried ? 1.06f : 1).translationY(carried ? -ui.px(30) : 0)
                 .setDuration(Store.reducedMotion(getContext()) ? 0 : 140).start();
-        setElevation(scale > 1f ? ui.px(24) : 0);
+        invalidate();
     }
 }

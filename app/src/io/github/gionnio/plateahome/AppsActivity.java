@@ -19,7 +19,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Tutte le app, 6 per riga come il dock. Puntino sotto quelle del dock; le nascoste sono attenuate. */
+/**
+ * All the apps, 6 round icons to a row. A dot marks the ones in the dock, the hidden ones are dimmed. The chips at the
+ * top show one kind at a time; with one chosen, the apps inside folders show too.
+ */
 public final class AppsActivity extends Activity {
     private static final int COLS = 6;
     private Ui ui;
@@ -37,6 +40,9 @@ public final class AppsActivity extends Activity {
     private View beforeFolder;
     private List<Apps.App> apps = new ArrayList<>();
     private Map<String, List<String>> folders;
+    private static final int ALL = 0, STREAMING = 1, TV = 2, TOOLS = 3;
+    private int kind = ALL;
+    private final List<Chip> chips = new ArrayList<>();
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -60,23 +66,25 @@ public final class AppsActivity extends Activity {
 
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
-        // Stessa intestazione della Home: "App" come l'ora, il conteggio come la data (sulla sua linea di base),
-        // e il suggerimento a destra centrato sulla stessa riga, come i pulsanti.
-        head.setBaselineAligned(true);
-        TextView title = ui.text(getString(R.string.apps_title), 38, pal.text, 300);
-        count = ui.text("", 20, pal.ter, 500);
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2);
-        cp.leftMargin = ui.px(18);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setClipChildren(false);
+        TextView title = ui.text(getString(R.string.apps_title), 72, pal.text, 600);
+        title.setLetterSpacing(-0.03f);
+        count = ui.text("", 25, pal.sec, 500);
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, -2, 1f);
+        cp.leftMargin = ui.px(26);
+        cp.topMargin = ui.px(18);
         head.addView(title);
         head.addView(count, cp);
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setBaselineAligned(false);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.addView(head, new LinearLayout.LayoutParams(-2, -2));
-        bar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-        bar.addView(ui.text(getString(R.string.back_to_home), 20, pal.ter, 500), new LinearLayout.LayoutParams(-2, -2));
-        col.addView(bar, new LinearLayout.LayoutParams(-1, ui.px(60)));
+        int[] labels = {R.string.filter_all, R.string.folder_streaming, R.string.folder_tv, R.string.folder_tools};
+        for (int i = 0; i < labels.length; i++) {
+            Chip chip = new Chip(i, getString(labels[i]));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, ui.px(64));
+            lp.leftMargin = ui.px(i == 0 ? 20 : 12);
+            head.addView(chip, lp);
+            chips.add(chip);
+        }
+        col.addView(head, new LinearLayout.LayoutParams(-1, -2));
 
         grid = new GridLayout(this);
         grid.setColumnCount(COLS);
@@ -84,7 +92,7 @@ public final class AppsActivity extends Activity {
         grid.setClipToPadding(false);
         grid.setUseDefaultMargins(false);
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(-1, -2);
-        gp.topMargin = ui.px(70);
+        gp.topMargin = ui.px(56);
         col.addView(grid, gp);
 
         scroll.addView(col);
@@ -115,64 +123,75 @@ public final class AppsActivity extends Activity {
         int inDock = 0;
         for (String p : dock) if (Apps.find(apps, p) != null) inDock++;
         int nFolders = 0;
-        int w = ui.px(256), h = ui.px(144);
         // Prima le cartelle, nell'ordine della lista dei nomi; poi le app che non stanno in una cartella.
         for (Map.Entry<String, List<String>> fo : folders.entrySet()) {
             List<Apps.App> in = Folders.apps(apps, fo.getValue());
             if (in.isEmpty()) continue;
-            TileView t = new TileView(this, ui, pal);
-            t.bindFolder(fo.getKey(), in);
-            addCell(t, Folders.label(this, fo.getKey()), false, w, h);
             nFolders++;
+            if (kind != ALL) continue;
+            TileView t = new TileView(this, ui, pal, TileView.ROUND);
+            t.bindFolder(fo.getKey(), in);
+            Folders.cell(this, ui, pal, grid, t, Folders.label(this, fo.getKey()), false);
+            tiles.add(t);
         }
         count.setText(nFolders == 0 ? getString(R.string.apps_count, apps.size(), inDock)
                 : nFolders == 1 ? getString(R.string.apps_count_folder, apps.size(), inDock)
                 : getString(R.string.apps_count_folders, apps.size(), inDock, nFolders));
-        for (int i = 0; i < apps.size(); i++) {
-            Apps.App a = apps.get(i);
-            if (Folders.of(folders, a.pkg) != null) continue;
-            TileView t = new TileView(this, ui, pal);
+        for (Apps.App a : apps) {
+            if (kind == ALL ? Folders.of(folders, a.pkg) != null : kindOf(a) != kind) continue;
+            TileView t = new TileView(this, ui, pal, TileView.ROUND);
             t.bind(a, false);
             boolean isHidden = hidden.contains(a.pkg) && !dock.contains(a.pkg);
             t.setAlpha(isHidden ? 0.45f : 1f);
-            addCell(t, a.label, dock.contains(a.pkg), w, h);
+            Folders.cell(this, ui, pal, grid, t, a.label, dock.contains(a.pkg));
+            tiles.add(t);
         }
-        if (!tiles.isEmpty()) tiles.get(Math.min(focus, tiles.size() - 1)).requestFocus();
+        if (!tiles.isEmpty() && !(f instanceof Chip)) tiles.get(Math.min(focus, tiles.size() - 1)).requestFocus();
     }
 
-    /** Una cella della griglia: la tessera e sotto il nome, con il puntino se l'app è nel dock. */
-    private void addCell(TileView t, String name, boolean inDock, int w, int h) {
-        int i = tiles.size();
-        LinearLayout cell = new LinearLayout(this);
-        cell.setOrientation(LinearLayout.VERTICAL);
-        cell.setClipChildren(false);
-        cell.addView(t, new LinearLayout.LayoutParams(w, h));
-        LinearLayout cap = new LinearLayout(this);
-        cap.setOrientation(LinearLayout.HORIZONTAL);
-        cap.setGravity(Gravity.CENTER_VERTICAL);
-        View dot = new View(this);
-        GradientDrawable d = new GradientDrawable();
-        d.setShape(GradientDrawable.OVAL);
-        d.setColor(inDock ? pal.text : 0);
-        dot.setBackground(d);
-        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(ui.px(7), ui.px(7));
-        dl.rightMargin = ui.px(8);
-        cap.addView(dot, dl);
-        final TextView label = ui.text(name, 19, pal.ter, 400);
-        cap.addView(label, new LinearLayout.LayoutParams(w - ui.px(16), -2));
-        LinearLayout.LayoutParams capp = new LinearLayout.LayoutParams(-2, -2);
-        capp.topMargin = ui.px(12);
-        cell.addView(cap, capp);
-        t.setListener((tile, gained) -> {
-            label.setTextColor(gained ? pal.text : pal.ter);
-            label.setTypeface(ui.face(gained ? 600 : 400));
-        });
-        GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
-        lp.width = w;
-        lp.rightMargin = (i % COLS == COLS - 1) ? 0 : ui.px(32);
-        lp.bottomMargin = ui.px(40);
-        grid.addView(cell, lp);
-        tiles.add(t);
+    /** What an app is, from the kind the config or the built-in list gives it; unknown ones are tools. */
+    private int kindOf(Apps.App a) {
+        String[] l = Config.get(this).lines.get(a.pkg);
+        String k = l == null ? "" : l[0].toUpperCase(java.util.Locale.ROOT);
+        if (a.pkg.equals(Config.get(this).liveTv) || k.contains("TV")) return TV;
+        for (String s : new String[]{"STREAMING", "VIDEO", "MEDIA CENTER", "SPORT", "MUSIC", "PLAYER", "LETTORE"}) if (k.contains(s)) return STREAMING;
+        return TOOLS;
+    }
+
+    /** A filter: full when chosen, with a ring in focus. OK chooses it. */
+    private final class Chip extends TextView {
+        private final int which;
+
+        Chip(int which, String label) {
+            super(AppsActivity.this);
+            this.which = which;
+            setText(label);
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 25 * ui.s);
+            setTypeface(ui.face(600));
+            setIncludeFontPadding(false);
+            setGravity(Gravity.CENTER);
+            setPadding(ui.px(28), 0, ui.px(28), 0);
+            setFocusable(true);
+            setFocusableInTouchMode(true);
+            setOnClickListener(v -> {
+                kind = which;
+                for (Chip c : chips) c.paint();
+                fill();
+            });
+            paint();
+        }
+
+        void paint() {
+            boolean on = kind == which, f = isFocused();
+            GradientDrawable d = Sheet.box(f ? pal.focus : on ? pal.accent : pal.surface, ui.px(on || f ? 32 : 18));
+            setBackground(d);
+            setTextColor(f ? pal.onFocus : on ? pal.onAccent : pal.text);
+        }
+
+        @Override protected void onFocusChanged(boolean gained, int direction, android.graphics.Rect previous) {
+            super.onFocusChanged(gained, direction, previous);
+            paint();
+        }
     }
 
     // ---- cartelle ----------------------------------------------------------------------------

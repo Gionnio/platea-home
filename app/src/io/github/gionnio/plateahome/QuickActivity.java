@@ -72,6 +72,8 @@ public final class QuickActivity extends Activity implements Panels.Host {
 
     @Override public void openInputs() { show(Panels.inputs(this, ui, pal, Config.get(this).liveTv, this)); }
 
+    @Override public void openScene(String target) { KeyActivity.run(this, target); finish(); }
+
     @Override public void close() { finish(); }
 
     @Override public void finish() {

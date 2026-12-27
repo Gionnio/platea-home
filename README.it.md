@@ -122,6 +122,8 @@ Un file JSON messo nell'APK alla build (`config/default.json` di serie):
 | `hidden` | App da non mostrare nella riga della Home (restano nella pagina App) |
 | `live_tv` | App della TV in diretta, aperta dalla voce "TV in diretta" del pannello Ingressi |
 | `palette` | `Grafite`, `Notte blu`, `Giorno`, oppure `Auto Grafite` / `Auto Notte blu`: Giorno di giorno e quella palette di notte (si cambia anche dalle impostazioni sulla TV) |
+| `color` | `Salvia`, `Oceano`, `Corallo`, `Ametista` o `Grafite`; se manca, il colore viene da `palette` |
+| `scenes` | fino a 4 scene da un tasto: `{"name", "icon", "line", "open"}`, dove `open` è una destinazione come in `keys`, o `hdmi:3` per un ingresso |
 | `sipario_palette` | `Nero`, `Grafite`, `Notte blu` |
 | `lines` | `{"pacchetto": ["CATEGORIA", "riga"]}` in aggiunta a quelle di serie (`Config.java`) |
 | `keys` | Tasti del telecomando facoltativi: `{"<codice>": "quick" \| "settings" \| "home" \| "apps" \| "<pacchetto>"}`, per esempio `{"83": "quick", "266": "io.gh.reisxd.tizentube.cobalt"}`. `quick` apre le impostazioni rapide di Platea Home sopra l'app in uso, senza uscirne. Il codice si trova con `adb shell getevent -l` mentre si preme il tasto |

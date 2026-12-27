@@ -39,26 +39,55 @@ final class Store {
         prefs(c).edit().putString("hidden", String.join(",", hidden)).apply();
     }
 
-    /** La palette scelta sulla TV, altrimenti quella del config. */
-    static String palette(Context c) {
-        return prefs(c).getString("palette", Config.get(c).palette);
+    /** Before 0.9 one name held both the colour and light or dark ("Auto Notte blu", "Giorno"): still read, from the config too. */
+    private static String oldName(Context c) { return prefs(c).getString("palette", Config.get(c).palette); }
+
+    private static boolean known(String color) { return Arrays.asList(Palette.COLORS).contains(color); }
+
+    /** One of Palette.COLORS: chosen on the TV, else from the config. */
+    static String color(Context c) {
+        String v = prefs(c).getString("color", null);
+        if (v != null && known(v)) return v;
+        if (known(Config.get(c).color)) return Config.get(c).color;
+        v = oldName(c).replace("Auto ", "").replace(" chiaro", "");
+        return known(v) ? v : "Notte blu".equals(v) ? "Oceano" : "Grafite";
     }
 
-    static void setPalette(Context c, String name) { prefs(c).edit().putString("palette", name).apply(); }
+    static void setColor(Context c, String name) { prefs(c).edit().putString("color", name).apply(); }
 
-    /** "Auto Grafite" o "Auto Notte blu": Giorno dall'alba al tramonto, poi la palette di notte. */
-    static boolean isAuto(String name) { return name.startsWith("Auto "); }
+    static final int DARK = 0, LIGHT = 1, SUN = 2;
 
-    static String night(String name) { return isAuto(name) ? name.substring(5) : name; }
-
-    /** La palette da usare adesso: per quelle automatiche dipende dall'ora (Daylight). */
-    static String effective(Context c) {
-        String p = palette(c);
-        if (!isAuto(p)) return p;
-        return Daylight.isDay(System.currentTimeMillis()) ? "Giorno" : night(p);
+    /** DARK, LIGHT, or SUN: light from sunrise to sunset (Daylight). */
+    static int mode(Context c) {
+        String old = oldName(c);
+        int was = old.startsWith("Auto ") ? SUN : old.equals("Giorno") || old.endsWith(" chiaro") ? LIGHT : DARK;
+        return prefs(c).getInt("mode", was);
     }
+
+    static void setMode(Context c, int mode) { prefs(c).edit().putInt("mode", mode).apply(); }
+
+    static boolean light(Context c) {
+        int m = mode(c);
+        return m == LIGHT || m == SUN && Daylight.isDay(System.currentTimeMillis());
+    }
+
+    /** A colour's name in Palette for how the screen is now, light or dark. */
+    static String shade(Context c, String color) { return light(c) ? color + " chiaro" : color; }
+
+    /** The palette to use now. */
+    static String effective(Context c) { return shade(c, color(c)); }
 
     static Palette pal(Context c) { return Palette.of(effective(c)); }
+
+    /** On Home the colour follows the app in focus. */
+    static boolean follow(Context c) { return prefs(c).getBoolean("follow", false); }
+
+    static void setFollow(Context c, boolean on) { prefs(c).edit().putBoolean("follow", on).apply(); }
+
+    /** Home shows what to go on watching in Platea. */
+    static boolean resume(Context c) { return prefs(c).getBoolean("resume", true); }
+
+    static void setResume(Context c, boolean on) { prefs(c).edit().putBoolean("resume", on).apply(); }
 
     /** Animazioni ridotte: niente sollevamento animato delle tessere. */
     static boolean reducedMotion(Context c) { return prefs(c).getBoolean("reduced_motion", false); }

@@ -127,6 +127,8 @@ A JSON file is built into the APK; the default is `config/default.json`. Copy it
 | `hidden` | Apps kept out of the row on Home (they stay on the Apps page) |
 | `live_tv` | The live TV app opened by "Live TV" in the Inputs panel |
 | `palette` | `Grafite`, `Notte blu` or `Giorno` (Graphite, Night blue, Day), or `Auto Grafite` / `Auto Notte blu` for Day by day and that palette at night; it can also be changed on the TV |
+| `color` | `Salvia`, `Oceano`, `Corallo`, `Ametista` or `Grafite` (sage, ocean, coral, amethyst, graphite); without it the colour comes from `palette` |
+| `scenes` | up to 4 one-press scenes: `{"name", "icon", "line", "open"}`, where `open` is a target as in `keys`, or `hdmi:3` for an input |
 | `sipario_palette` | `Nero`, `Grafite` or `Notte blu` |
 | `lines` | `{"package": ["CATEGORY", "line"]}`: top-shelf text added to the built-in lines (`res/values*/strings.xml`) |
 | `keys` | Optional remote buttons: `{"<key code>": "quick" \| "settings" \| "home" \| "apps" \| "<package>" \| "<link>"}`, e.g. `{"83": "quick", "266": "io.gh.reisxd.tizentube.cobalt"}`. `quick` opens Platea Home's quick settings over the app in front, without leaving it; a link opens one screen of an app, e.g. `"4001": "app://com.tcl.tv/epg"` for the TV guide on TCL. Find the code with `adb shell getevent -l` while pressing the button |

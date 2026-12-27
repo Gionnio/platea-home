@@ -26,74 +26,49 @@
     <string name="open_failed">Couldn’t open the app</string>
 
     <!-- Apps page -->
-    <string name="back_to_home">Back to return Home</string>
     <string name="apps_count">%1$d installed · %2$d in the dock</string>
     <string name="show_on_home">Show on Home</string>
     <string name="hide_from_home">Hide from Home</string>
 
-    <!-- Launcher settings -->
-    <string name="settings_eyebrow">LAUNCHER SETTINGS</string>
-    <string name="sec_home">HOME</string>
     <string name="dock_apps">Apps in the dock</string>
     <string name="dock_apps_text">The apps in the first row. Change them from the Apps page or by holding OK on an app.</string>
     <string name="hidden_apps">Hidden apps</string>
     <string name="hidden_apps_text">They don’t show in the row on Home, but stay on the Apps page.</string>
-    <string name="palette">Palette</string>
-    <string name="palette_text">The colours of Home. The launcher stays neutral: the colour comes from the apps’ icons. OK changes the palette.</string>
-    <string name="palette_grafite">Graphite</string>
-    <string name="palette_notte">Night blue</string>
-    <string name="palette_giorno">Day</string>
-    <string name="palette_auto">Automatic · Day / %1$s</string>
-    <string name="palette_auto_text">Day from sunrise to sunset, then %1$s. Today: Day from %2$s, %1$s from %3$s. The times are worked out on the TV from its time zone, with no location and no network.</string>
-    <string name="sec_motion">MOTION</string>
     <string name="animations">Animations</string>
     <string name="anim_reduced">Reduced</string>
     <string name="anim_normal">Normal</string>
     <string name="anim_text">Reduced: tiles lift without animating. Useful on slow TVs.</string>
-    <string name="sec_screensaver">SCREEN SAVER</string>
     <string name="sipario">Sipario</string>
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
     <string name="sipario_text">Time and date on black, no pictures. OK opens the TV’s screen saver settings.</string>
-    <string name="sec_system">SYSTEM</string>
     <string name="default_home">Default Home</string>
     <string name="another_app">another app</string>
     <string name="default_home_text">The app the Home button opens. To go back to the TV’s own Home, run the restore script from the computer.</string>
     <string name="about">About</string>
-    <string name="version">Version %1$s</string>
     <string name="about_text">Version %1$s. No internet access, no ads, no data collected.</string>
 
     <!-- Quick panel -->
-    <string name="no_input">No input connected</string>
     <string name="tcl_bar">TCL quick bar</string>
     <string name="tcl_bar_sub">Picture, sound, output, sleep timer</string>
     <string name="picture">Picture</string>
-    <string name="picture_sub">Modes and adjustments</string>
     <string name="sound">Sound</string>
-    <string name="sound_sub">Output and volume</string>
     <string name="tv_settings">TV settings</string>
     <string name="bluetooth" translatable="false">Bluetooth</string>
-    <string name="bluetooth_sub">Remotes and headphones</string>
     <string name="screensaver">Screen saver</string>
-    <string name="screensaver_sub">Start now</string>
     <string name="accessibility">Accessibility</string>
-    <string name="accessibility_sub">Text, captions, voice</string>
     <string name="launcher">Launcher</string>
-    <string name="launcher_sub">Dock and palette</string>
-    <string name="volume_kind">VOLUME</string>
     <string name="volume">Volume</string>
 
     <!-- Network -->
     <string name="ethernet" translatable="false">Ethernet</string>
     <string name="wifi" translatable="false">Wi-Fi</string>
     <string name="not_connected">Not connected</string>
-    <string name="connected_suffix">" · connected"</string>
-    <string name="no_internet_suffix">" · no internet"</string>
     <string name="net_ok">Connected to the internet</string>
     <string name="net_no_internet">Connected, but no internet</string>
     <string name="no_network">No network</string>
-    <string name="active">ACTIVE</string>
-    <string name="no_internet_pill">NO INTERNET</string>
+    <string name="active">Active</string>
+    <string name="no_internet_pill">No internet</string>
     <string name="address">Address</string>
     <string name="wifi_name">Network</string>
     <string name="name_unavailable">name not available</string>
@@ -172,4 +147,40 @@
     <string name="folders_text">Group apps in folders on Home and on the Apps page: hold OK on an app and choose Move to a folder. Off, the folders are kept but their apps show one by one.</string>
     <string name="key_service_label">Platea Home remote buttons</string>
     <string name="key_service_description">Makes remote buttons that only the stock launcher handled work again, such as the gear and app buttons, as set in Platea Home’s config. It also keeps Volume repeating while it is held. It acts on no other button and reads nothing on screen.</string>
+    <string name="quick_settings">Quick settings</string>
+    <string name="tv_settings_kind">SYSTEM</string>
+    <string name="tv_settings_line">All of the TV’s settings.</string>
+    <string name="resume">Resume</string>
+    <string name="resume_next">Then</string>
+    <string name="minutes" formatted="true">%1$d min</string>
+    <string name="hours_minutes" formatted="true">%1$d h %2$d min</string>
+    <string name="time_left" formatted="true">%1$s left</string>
+    <string name="scenes">Scenes</string>
+    <string name="scenes_title">What shall we do?</string>
+    <string name="scenes_sub">One press gets the right input or app ready</string>
+    <string name="scenes_text" formatted="true">%1$s. One press each, here, on Home and in the quick panel. They are set in this TV’s config.</string>
+    <string name="waits_on_platea">Waiting on Platea</string>
+    <string name="day_pattern">MMMM d</string>
+    <string name="connected">Connected</string>
+    <string name="no_internet">No internet</string>
+    <string name="color">Colour</string>
+    <string name="color_text">Pick one: the whole launcher takes its tones.</string>
+    <string name="color_salvia">Sage</string>
+    <string name="color_oceano">Ocean</string>
+    <string name="color_corallo">Coral</string>
+    <string name="color_ametista">Amethyst</string>
+    <string name="color_grafite">Graphite</string>
+    <string name="follow">Follow the app</string>
+    <string name="follow_text">Home takes the focused app’s colour</string>
+    <string name="mode">Light and dark</string>
+    <string name="mode_dark">Dark</string>
+    <string name="mode_light">Light</string>
+    <string name="mode_sun">With the sun</string>
+    <string name="mode_text">OK goes from dark to light, to light only by day.</string>
+    <string name="mode_sun_text" formatted="true">Light from sunrise to sunset, then dark. Today: light from %1$s, dark from %2$s. The times are worked out on the TV from its time zone, with no location and no network.</string>
+    <string name="resume_setting">Resume from Platea</string>
+    <string name="resume_text">On Home, with Platea in focus, the titles you left halfway. Platea shares them on the TV, with no network.</string>
+    <string name="remote_keys">Remote buttons</string>
+    <string name="remote_keys_text" formatted="true">They open: %1$s. They are set in this TV’s config.</string>
+    <string name="filter_all">All</string>
 </resources>
