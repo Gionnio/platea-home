@@ -248,4 +248,8 @@ public final class SettingsActivity extends Activity {
             c.drawRoundRect(r, rad, rad, paint);
         }
     }
+
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        return KeyActivity.handle(this, e) || super.dispatchKeyEvent(e);
+    }
 }

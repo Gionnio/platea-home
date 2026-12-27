@@ -2,31 +2,33 @@ package io.github.gionnio.plateahome;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
-import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
+
+import java.util.Set;
 
 /**
  * Optional remote-button service. Some remotes have buttons that only the stock launcher handles (the gear on Google
  * TV sticks) or that open an app that was disabled (YouTube): with the stock launcher off they do nothing. This
  * service sees the key before the system does, and handles only the keys listed under "keys" in the TV's config:
- * every other key (D-pad, Home, Back, the other app buttons) goes on untouched. It reads no screen content and
- * listens to no accessibility events. platea-home.sh turns it on only when the config has "keys".
+ * every other key (D-pad, Home, Back, the other app buttons) goes on untouched. It reads no screen content. platea-home.sh turns it on only when the config has "keys".
  *
  * While a key filter is on, Android doesn't repeat a held key. For the arrows this service adds the repeats. Volume is
  * handled before the filter on some TVs (TCL 65C8L), so the service never sees it: with "volume_pauses_keys" it stops
  * filtering for PAUSE_MS after each volume change instead. The first press moves one step, a press or hold right after
  * repeats as usual, and the buttons under "keys" wait for the pause to end. (Idea: CleanYourTV's volume_pauses_filter.)
+ *
+ * "keys_filter_in" is the cleaner way out: a list of apps in front of which the keys are filtered. In every other app
+ * nothing is filtered, so held keys work as from the factory, and an app that gets one of the buttons hands it over
+ * through KeyActivity (Platea and Platea Home do). Only then it listens to one event: which app came to the front.
  */
 public final class KeyService extends AccessibilityService {
 
@@ -36,6 +38,8 @@ public final class KeyService extends AccessibilityService {
     private int arrow;
     private long arrowSince;
     private boolean listening;
+    /** False while an app outside "keys_filter_in" is in front. */
+    private boolean wanted = true;
 
     private final Runnable arrowStep = new Runnable() {
         @Override public void run() {
@@ -44,7 +48,7 @@ public final class KeyService extends AccessibilityService {
             if (performGlobalAction(arrow)) handler.postDelayed(this, STEP_MS);
         }
     };
-    private final Runnable resume = () -> filter(true);
+    private final Runnable resume = () -> filter(wanted);
     private final BroadcastReceiver volume = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             handler.removeCallbacks(resume);
@@ -54,6 +58,13 @@ public final class KeyService extends AccessibilityService {
     };
 
     @Override protected void onServiceConnected() {
+        AccessibilityServiceInfo info = getServiceInfo();
+        if (Config.get(this).keysFilterIn != null && info != null) {
+            info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;   // which app is in front, nothing else
+            setServiceInfo(info);
+            wanted = false;
+            filter(false);
+        }
         if (listening || !Config.get(this).volumePausesKeys) return;
         // A protected system broadcast: Android 14 needs no exported flag.
         registerReceiver(volume, new IntentFilter("android.media.VOLUME_CHANGED_ACTION"));
@@ -99,33 +110,20 @@ public final class KeyService extends AccessibilityService {
             return false;
         }
         // Consume both halves of the press; act once, on the first down.
-        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) run(target);
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) KeyActivity.run(this, target);
         return true;
     }
 
-    private void run(String target) {
-        if ("settings".equals(target)) {
-            Apps.action(this, Settings.ACTION_SETTINGS);
-        } else if ("quick".equals(target)) {
-            // Over the app in front, which stays where it was.
-            Intent i = new Intent(this, QuickActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            try { startActivity(i); } catch (ActivityNotFoundException ignored) { }
-        } else if ("home".equals(target)) {
-            Intent i = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            try { startActivity(i); } catch (ActivityNotFoundException ignored) { }
-        } else if ("apps".equals(target)) {
-            Intent i = new Intent(this, AppsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            try { startActivity(i); } catch (ActivityNotFoundException ignored) { }
-        } else if (target.contains("://")) {
-            // A link to one screen of an app, e.g. the live TV app's programme guide.
-            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(target)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            try { startActivity(i); } catch (ActivityNotFoundException | SecurityException ignored) { }
-        } else {
-            Apps.open(this, target);
-        }
+    /** Only with "keys_filter_in": filter while one of those apps is in front, and let go in all the others. */
+    @Override public void onAccessibilityEvent(AccessibilityEvent event) {
+        Set<String> in = Config.get(this).keysFilterIn;
+        CharSequence front = event.getPackageName();
+        // SystemUI: the volume bar and toasts, over an app that stays in front.
+        if (in == null || front == null || "com.android.systemui".contentEquals(front)) return;
+        wanted = in.contains(front.toString());
+        handler.removeCallbacks(resume);
+        filter(wanted);
     }
-
-    @Override public void onAccessibilityEvent(AccessibilityEvent event) { }
 
     @Override public void onInterrupt() { }
 }

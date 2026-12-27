@@ -53,6 +53,7 @@ public final class QuickActivity extends Activity implements Panels.Host {
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (KeyActivity.handle(this, e)) return true;
         if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
             if (e.getAction() == KeyEvent.ACTION_UP) finish();
             return true;

@@ -341,6 +341,7 @@ public final class MainActivity extends Activity implements TileView.Listener, P
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (KeyActivity.handle(this, e)) return true;
         lastKey = android.os.SystemClock.uptimeMillis();
         int code = e.getKeyCode();
         boolean ok = code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER

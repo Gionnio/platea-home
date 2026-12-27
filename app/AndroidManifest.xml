@@ -77,6 +77,15 @@
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|fontScale|density" />
 
+        <!-- Buttons handed over by the app in front (KeyActivity.java). Exported: it only does what "keys" says. -->
+        <activity
+            android:name=".KeyActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:taskAffinity=""
+            android:noHistory="true"
+            android:excludeFromRecents="true" />
+
         <activity
             android:name=".SiparioActivity"
             android:exported="false"

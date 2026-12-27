@@ -28,6 +28,8 @@ final class Config {
     final Map<Integer, String> keys = new HashMap<>();
     /** KeyService stops filtering keys for a moment after a volume change, so a held Volume repeats (see there). */
     boolean volumePausesKeys;
+    /** Apps in front of which KeyService filters keys; null = always. Elsewhere the app in front gets them (KeyActivity). */
+    Set<String> keysFilterIn;
     /** pacchetto → {categoria, riga} per il top shelf. */
     final Map<String, String[]> lines = new HashMap<>();
 
@@ -54,6 +56,11 @@ final class Config {
             c.palette = o.optString("palette", c.palette);
             c.siparioPalette = o.optString("sipario_palette", c.siparioPalette);
             c.volumePausesKeys = o.optBoolean("volume_pauses_keys", false);
+            JSONArray f = o.optJSONArray("keys_filter_in");
+            if (f != null) {
+                c.keysFilterIn = new HashSet<>();
+                for (int i = 0; i < f.length(); i++) c.keysFilterIn.add(f.getString(i));
+            }
             JSONObject k = o.optJSONObject("keys");
             JSONArray kn = k == null ? null : k.names();
             for (int i = 0; kn != null && i < kn.length(); i++) {
