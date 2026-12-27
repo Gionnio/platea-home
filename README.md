@@ -89,7 +89,7 @@ what doesn't, and screenshots. Do not include IP addresses or network names.
 - **Remote buttons** (optional): on some remotes the gear or an app button only worked through the stock launcher, or
   opened an app you disabled. With `keys` in the config, a small accessibility service handles just those buttons,
   for example the gear opens the quick settings over the app you are in, and the YouTube button opens TizenTube. It sees only the buttons listed,
-  never the screen, and every other button works as before (it also keeps Volume repeating while you hold it). `platea-home.sh` turns it on only when the config has
+  never the screen, and every other button works as before (but while it is on, Android does not repeat held buttons: seen on the TCL 65C8L with Volume and the arrows). `platea-home.sh` turns it on only when the config has
   `keys`, and `restore` turns it off. Test it with the real remote: keys sent with `adb shell input keyevent` don't
   go through it.
 - **Languages**: English and Italian, following the TV's language.
