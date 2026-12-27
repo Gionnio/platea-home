@@ -52,6 +52,11 @@ public final class QuickActivity extends Activity implements Panels.Host {
         if (!isChangingConfigurations()) finish();
     }
 
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        KeyService.ownFocus(this, focused);
+    }
+
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (KeyActivity.handle(this, e)) return true;
         if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {

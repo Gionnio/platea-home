@@ -38,6 +38,9 @@ public final class KeyService extends AccessibilityService {
     private int arrow;
     private long arrowSince;
     private boolean listening;
+    /** One of our own windows has the focus. Main thread only, like everything here. */
+    private static boolean ownFocus;
+    private static KeyService running;
     /** False while an app outside "keys_filter_in" is in front. */
     private boolean wanted = true;
 
@@ -58,12 +61,13 @@ public final class KeyService extends AccessibilityService {
     };
 
     @Override protected void onServiceConnected() {
+        running = this;
         AccessibilityServiceInfo info = getServiceInfo();
         if (Config.get(this).keysFilterIn != null && info != null) {
             info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;   // which app is in front, nothing else
+            info.notificationTimeout = 0;   // one second in the XML, for the build that wants no events
             setServiceInfo(info);
-            wanted = false;
-            filter(false);
+            front(ownFocus ? getPackageName() : "");
         }
         if (listening || !Config.get(this).volumePausesKeys) return;
         // A protected system broadcast: Android 14 needs no exported flag.
@@ -72,6 +76,7 @@ public final class KeyService extends AccessibilityService {
     }
 
     @Override public void onDestroy() {
+        running = null;
         handler.removeCallbacksAndMessages(null);
         if (listening) unregisterReceiver(volume);
         super.onDestroy();
@@ -116,13 +121,26 @@ public final class KeyService extends AccessibilityService {
 
     /** Only with "keys_filter_in": filter while one of those apps is in front, and let go in all the others. */
     @Override public void onAccessibilityEvent(AccessibilityEvent event) {
-        Set<String> in = Config.get(this).keysFilterIn;
         CharSequence front = event.getPackageName();
         // SystemUI: the volume bar and toasts, over an app that stays in front.
-        if (in == null || front == null || "com.android.systemui".contentEquals(front)) return;
-        wanted = in.contains(front.toString());
+        if (front == null || "com.android.systemui".contentEquals(front)) return;
+        // A late event from the app just left must not undo what our own window knows (ownFocus).
+        if (!ownFocus) front(front.toString());
+    }
+
+    private void front(String pkg) {
+        Set<String> in = Config.get(this).keysFilterIn;
+        if (in == null) return;
+        wanted = in.contains(pkg);
         handler.removeCallbacks(resume);
         filter(wanted);
+    }
+
+    /** Platea Home's own screens say it themselves, at once: the events can come a second late, or not at all. */
+    static void ownFocus(Context c, boolean focused) {
+        ownFocus = focused;
+        KeyService s = running;
+        if (s != null) s.front(focused ? c.getPackageName() : "");
     }
 
     @Override public void onInterrupt() { }

@@ -340,6 +340,11 @@ public final class MainActivity extends Activity implements TileView.Listener, P
                 && android.os.SystemClock.uptimeMillis() - lastKey > 60_000;
     }
 
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        KeyService.ownFocus(this, focused);
+    }
+
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (KeyActivity.handle(this, e)) return true;
         lastKey = android.os.SystemClock.uptimeMillis();

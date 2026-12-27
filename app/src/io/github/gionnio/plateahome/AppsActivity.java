@@ -213,6 +213,11 @@ public final class AppsActivity extends Activity {
         } else closeFolder();
     }
 
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        KeyService.ownFocus(this, focused);
+    }
+
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (KeyActivity.handle(this, e)) return true;
         int code = e.getKeyCode();

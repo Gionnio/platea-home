@@ -249,6 +249,11 @@ public final class SettingsActivity extends Activity {
         }
     }
 
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        KeyService.ownFocus(this, focused);
+    }
+
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
         return KeyActivity.handle(this, e) || super.dispatchKeyEvent(e);
     }
