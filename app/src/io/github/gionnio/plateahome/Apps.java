@@ -172,6 +172,11 @@ final class Apps {
     }
 
     static void open(Context c, String pkg) {
+        Config config = Config.get(c);
+        if (!config.liveTvLink.isEmpty() && pkg.equals(config.liveTv)) {
+            Intent live = new Intent(Intent.ACTION_VIEW, Uri.parse(config.liveTvLink)).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { c.startActivity(live); return; } catch (ActivityNotFoundException | SecurityException e) { /* the app itself, below */ }
+        }
         PackageManager pm = c.getPackageManager();
         Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
         if (i == null) i = pm.getLaunchIntentForPackage(pkg);

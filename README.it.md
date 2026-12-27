@@ -121,6 +121,7 @@ Un file JSON messo nell'APK alla build (`config/default.json` di serie):
 | `dock` | Le app del dock, in ordine (massimo 6; quelle non installate si saltano) |
 | `hidden` | App da non mostrare nella riga della Home (restano nella pagina App) |
 | `live_tv` | App della TV in diretta, aperta dalla voce "TV in diretta" del pannello Ingressi |
+| `live_tv_link` | Facoltativo, per le TV la cui app della TV in diretta riapre l'ultimo ingresso HDMI: un link ai canali, aperto al suo posto, per esempio `content://android.media.tv/channel?input=com.tcl.tvinput%2F.TunerInputService%2FHW2` su TCL |
 | `palette` | `Grafite`, `Notte blu`, `Giorno`, oppure `Auto Grafite` / `Auto Notte blu`: Giorno di giorno e quella palette di notte (si cambia anche dalle impostazioni sulla TV) |
 | `color` | `Salvia`, `Oceano`, `Corallo`, `Ametista` o `Grafite`; se manca, il colore viene da `palette` |
 | `scenes` | fino a 4 scene da un tasto: `{"name", "icon", "line", "open"}`, dove `open` è una destinazione come in `keys`, o `hdmi:3` per un ingresso |

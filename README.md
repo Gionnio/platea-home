@@ -126,6 +126,7 @@ A JSON file is built into the APK; the default is `config/default.json`. Copy it
 | `dock` | Dock apps in order: at most 6, and apps that are not installed are skipped |
 | `hidden` | Apps kept out of the row on Home (they stay on the Apps page) |
 | `live_tv` | The live TV app opened by "Live TV" in the Inputs panel |
+| `live_tv_link` | Optional, for TVs whose live TV app comes back on the last HDMI input: a link to the channels, opened in its place, e.g. `content://android.media.tv/channel?input=com.tcl.tvinput%2F.TunerInputService%2FHW2` on TCL |
 | `palette` | `Grafite`, `Notte blu` or `Giorno` (Graphite, Night blue, Day), or `Auto Grafite` / `Auto Notte blu` for Day by day and that palette at night; it can also be changed on the TV |
 | `color` | `Salvia`, `Oceano`, `Corallo`, `Ametista` or `Grafite` (sage, ocean, coral, amethyst, graphite); without it the colour comes from `palette` |
 | `scenes` | up to 4 one-press scenes: `{"name", "icon", "line", "open"}`, where `open` is a target as in `keys`, or `hdmi:3` for an input |

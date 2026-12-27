@@ -22,6 +22,8 @@ final class Config {
     final List<String> dock = new ArrayList<>();
     final Set<String> hidden = new HashSet<>();
     String liveTv = "";
+    /** What to open for live TV when starting its app would bring back the last HDMI input instead of the channels. */
+    String liveTvLink = "";
     String palette = "Grafite";
     String siparioPalette = "Nero";
     /** One of Palette.COLORS; without it the colour comes from "palette". */
@@ -61,6 +63,7 @@ final class Config {
             JSONArray h = o.optJSONArray("hidden");
             if (h != null) for (int i = 0; i < h.length(); i++) c.hidden.add(h.getString(i));
             c.liveTv = o.optString("live_tv", c.liveTv);
+            c.liveTvLink = o.optString("live_tv_link", c.liveTvLink);
             c.palette = o.optString("palette", c.palette);
             c.siparioPalette = o.optString("sipario_palette", c.siparioPalette);
             c.color = o.optString("color", c.color);
