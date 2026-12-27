@@ -24,13 +24,15 @@ public final class QuickActivity extends Activity implements Panels.Host {
         pal = Store.pal(this);
         root = new FrameLayout(this);
         // A light veil, so the panel reads over a bright video too; the app stays visible behind it.
-        root.setBackgroundColor((pal.ground & 0x00FFFFFF) | 0x8C000000);
+        root.setBackgroundColor(veil(pal));
         // Never focusable or clickable: a clickable view is focusable on Android 8+, and the whole screen would take
         // the focus away from the panel's tiles.
         root.setFocusable(false);
         setContentView(root);
         show(Panels.quick(this, ui, pal, this));
     }
+
+    static int veil(Palette pal) { return (pal.ground & 0x00FFFFFF) | 0x8C000000; }
 
     private void show(Sheet s) {
         if (sheet != null) root.removeView(sheet);

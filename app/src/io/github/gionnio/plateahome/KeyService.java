@@ -10,8 +10,14 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.graphics.PixelFormat;
+import android.util.Log;
+import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.View;
+import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
+import android.widget.FrameLayout;
 
 import java.util.Set;
 
@@ -36,7 +42,8 @@ import java.util.Set;
 public final class KeyService extends AccessibilityService {
 
     private static final long HOLD_MS = 400, STEP_MS = 90, MAX_HOLD_MS = 15_000, PAUSE_MS = 3_000, REDIRECT_MS = 700,
-            CLOSE_MS = 250, CLOSED_MS = 500, BOOT_MS = 180_000;
+            CLOSE_MS = 250, CLOSED_MS = 500, BOOT_MS = 180_000,
+            UNCOVER_MS = 350, COVER_MAX_MS = 3_000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int arrow;
@@ -73,6 +80,7 @@ public final class KeyService extends AccessibilityService {
             info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;   // which app is in front, nothing else
             info.notificationTimeout = 0;   // one second in the XML, for the build that wants no events
             setServiceInfo(info);
+            if (!Config.get(this).redirects.isEmpty()) handler.post(prepare);
             front(ownFocus ? getPackageName() : "");
             // At power-on the stock Home is there before this service, and won't announce itself again.
             if (Config.get(this).redirects.containsValue("home") && SystemClock.elapsedRealtime() < BOOT_MS) KeyActivity.run(this, "home");
@@ -85,6 +93,7 @@ public final class KeyService extends AccessibilityService {
 
     @Override public void onDestroy() {
         running = null;
+        uncover();
         handler.removeCallbacksAndMessages(null);
         if (listening) unregisterReceiver(volume);
         super.onDestroy();
@@ -132,7 +141,10 @@ public final class KeyService extends AccessibilityService {
         CharSequence front = event.getPackageName();
         // SystemUI: the volume bar and toasts, over an app that stays in front. A bare layout is part of a screen, not one.
         if (front == null || "com.android.systemui".contentEquals(front)) return;
-        if (redirect(front, event.getClassName())) return;
+        CharSequence cls = event.getClassName();
+        // Our own cover announces itself too: only our screens count.
+        if (getPackageName().contentEquals(front) && (cls == null || !cls.toString().endsWith("Activity"))) return;
+        if (redirect(front, cls)) return;
         // A late event from the app just left must not undo what our own window knows (ownFocus).
         if (!ownFocus) front(front.toString());
     }
@@ -146,22 +158,101 @@ public final class KeyService extends AccessibilityService {
         screen = pkg + "/" + cls;
         String target = Config.get(this).redirects.get(screen);
         if (target == null) {
+            if (opening != null && opening.contentEquals(pkg)) uncoverSoon();
             if (next != null) openNext();
             return false;
         }
         long now = SystemClock.uptimeMillis();
         if (now - redirected < REDIRECT_MS) return true;   // the same screen can announce itself twice
         redirected = now;
-        if ("home".equals(target)) { KeyActivity.run(this, target); return true; }
+        cover("quick".equals(target));
+        if (!"quick".equals(target)) {
+            // Home first, so that Back from the app that opens doesn't lead to the screen being swapped.
+            KeyActivity.run(this, "home");
+            if (!"home".equals(target)) { opening = target; KeyActivity.run(this, target); }
+            return true;
+        }
         final String closing = screen;
         handler.postDelayed(() -> {
-            if (!closing.equals(screen)) return;
+            if (!closing.equals(screen)) { uncover(); return; }
             next = target;
             performGlobalAction(GLOBAL_ACTION_BACK);
             handler.postDelayed(openNext, CLOSED_MS);   // an app behind that doesn't announce itself
         }, CLOSE_MS);
         return true;
     }
+
+    /** Over the stock launcher's screen while it is being swapped; and the app that must be in front to take it away. */
+    private View cover;
+    private String opening;
+    private final Runnable uncover = this::uncover;
+
+    /**
+     * A screen announces itself before it is drawn: in that moment a window of ours goes over it, with the panel already
+     * in it for the quick settings and plain for the rest, so the stock one is never seen. It takes no keys.
+     */
+    private void cover(boolean panel) {
+        uncover();
+        handler.removeCallbacks(prepare);
+        if (ready == null || readyPal != Store.pal(this)) build();
+        View v = panel ? ready : readyPlain;
+        if (panel) {
+            android.widget.TextView clock = v.findViewWithTag("clock");
+            if (clock != null) clock.setText(Ui.clock());
+        }
+        try {
+            WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -1,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+                    PixelFormat.TRANSLUCENT);
+            p.gravity = Gravity.TOP | Gravity.START;
+            p.windowAnimations = 0;
+            getSystemService(WindowManager.class).addView(v, p);
+            cover = v;
+        } catch (RuntimeException e) { Log.w("PlateaHome", "cover", e); }
+        handler.postDelayed(uncover, COVER_MAX_MS);
+    }
+
+    /** Built ahead: at the moment of covering there are a few hundredths of a second. */
+    private View ready, readyPlain;
+    private Palette readyPal;
+    private final Runnable prepare = this::build;
+
+    private void build() {
+        Ui ui = new Ui(this);
+        readyPal = Store.pal(this);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(QuickActivity.veil(readyPal));
+        Sheet s = Panels.quick(this, ui, readyPal, NOBODY);
+        root.addView(s.box, s.params());
+        if (s.first != null) s.first.setActivated(true);
+        ready = root;
+        readyPlain = new View(this);
+        readyPlain.setBackgroundColor(readyPal.ground | 0xFF000000);
+    }
+
+    private void uncover() {
+        handler.removeCallbacks(uncover);
+        opening = null;
+        if (cover == null) return;
+        try { getSystemService(WindowManager.class).removeViewImmediate(cover); } catch (RuntimeException ignored) { }
+        cover = null;
+        handler.postDelayed(prepare, 2_000);
+    }
+
+    /** What was opened has the focus: let it draw, then take the cover away. */
+    private void uncoverSoon() {
+        if (cover == null) return;
+        handler.removeCallbacks(uncover);
+        handler.postDelayed(uncover, UNCOVER_MS);
+    }
+
+    private static final Panels.Host NOBODY = new Panels.Host() {
+        @Override public void openNetwork() { }
+        @Override public void openInputs() { }
+        @Override public void close() { }
+    };
 
     private final Runnable openNext = this::openNext;
 
@@ -184,7 +275,9 @@ public final class KeyService extends AccessibilityService {
     static void ownFocus(Context c, boolean focused) {
         ownFocus = focused;
         KeyService s = running;
-        if (s != null) s.front(focused ? c.getPackageName() : "");
+        if (s == null) return;
+        if (focused && s.opening == null && s.next == null) s.uncoverSoon();
+        s.front(focused ? c.getPackageName() : "");
     }
 
     @Override public void onInterrupt() { }

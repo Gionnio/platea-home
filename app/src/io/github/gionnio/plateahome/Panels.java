@@ -137,6 +137,7 @@ final class Panels {
         left.setOrientation(LinearLayout.VERTICAL);
         TextView clock = ui.text(Ui.clock(), 40, pal.text, 600);
         clock.setLetterSpacing(-0.02f);
+        clock.setTag("clock");
         left.addView(clock, Sheet.wrap());
         LinearLayout.LayoutParams dp = Sheet.wrap();
         dp.topMargin = ui.px(8);
