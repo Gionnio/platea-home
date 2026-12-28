@@ -11,17 +11,17 @@ and its lists tested model by model, always fetched at their latest version. Pla
 [`PROMPT.md`](PROMPT.md). The agent follows [`AGENTS.md`](AGENTS.md).
 
 <p align="center">
-  <img src="docs/screenshots/home.jpg" width="100%" alt="Home: the text top shelf for Prime Video above a dock of six apps, with a dimmed row of other apps below">
+  <img src="docs/screenshots/home.jpg" width="100%" alt="Home in dark Sage: Platea in focus in the dock, with what to resume beside its name and other apps in round icons below">
 </p>
 <p align="center">
-  <img src="docs/screenshots/menu.jpg" width="49%" alt="Holding OK on TizenTube: Move, Remove from dock, Hide, App info">
-  <img src="docs/screenshots/quick.jpg" width="49%" alt="The quick settings panel over a dimmed Home, with the volume bar">
-  <img src="docs/screenshots/move.jpg" width="49%" alt="Move mode: Disney+ lifted at the end of the dock, with arrows to move it">
-  <img src="docs/screenshots/settings.jpg" width="49%" alt="Launcher settings with the three palettes previewed">
-  <img src="docs/screenshots/apps.jpg" width="49%" alt="The Apps page, six per row, dock apps marked with a dot">
-  <img src="docs/screenshots/sipario.jpg" width="49%" alt="The Sipario screen saver: the time, a line and the date on black">
+  <img src="docs/screenshots/light.jpg" width="49%" alt="Home in light Coral: Prime Video in focus, with the time in a flower">
+  <img src="docs/screenshots/quick.jpg" width="49%" alt="The quick settings panel over a dimmed Home: scenes, tiles and the volume bar">
+  <img src="docs/screenshots/scenes.jpg" width="49%" alt="Four scenes side by side: Movie night, Game, Blu-ray, Sipario">
+  <img src="docs/screenshots/settings.jpg" width="49%" alt="Launcher settings: the five colours and the list of choices">
+  <img src="docs/screenshots/move.jpg" width="49%" alt="Move mode in Amethyst: Disney+ being moved along the dock">
+  <img src="docs/screenshots/sipario.jpg" width="49%" alt="The Sipario screen saver: the time in a flower on black, the date and what is waiting on Platea">
 </p>
-<p align="center"><sub>Real screenshots from a Fire TV Stick 4K Max set to Italian, with the Day palette. The interface follows the TV's language (English or Italian).</sub></p>
+<p align="center"><sub>Drawn by the app's own code on a computer, with sample apps and titles. The interface follows the TV's language (English or Italian).</sub></p>
 
 ## Quick start
 **With an AI agent:** clone the repo, open it in the agent and paste [`PROMPT.md`](PROMPT.md).
@@ -56,6 +56,7 @@ an app to change it, or build your own with a config (see below).
 | Sony BRAVIA (VH1 platform, 2020), EU firmware | Android TV 12 | Everything works, including HDMI-CEC device names |
 | Fire TV Stick 4K Max (2nd gen), Fire OS 8.1.8.5, through dumbtv's Home guard ([issue #2](https://github.com/Gionnio/platea-home/issues/2)) | Fire OS 8 (Android 11) | Boots into Platea Home; Home from an app opens it; about 45 MB of RAM |
 | TCL (C06 platform, firmware V8-T221T05-LF1V325; retail model pending) ([issue #1](https://github.com/Gionnio/platea-home/issues/1)) | Android TV 11 | Default Home after reboot, dock persistence, Apps/Inputs/quick controls/settings, physical remote controls and Sipario passed. HDMI-CEC device names not specifically tested. |
+| TCL 65C8L ("G17" platform) | Google TV 14 | Home, every remote button, HDMI and Live TV, scenes, updating itself; about 40 MB of RAM a minute after it starts |
 | Strong Leap Nova "UHD Google TV Stick" (SkyworthDigital CXR, Amlogic, 2 GB) ([issue #4](https://github.com/Gionnio/platea-home/issues/4)) | Google TV 14 | Home after reboot and from apps with the real remote; about 64 MB of RAM against 115 MB for launcherx. The gear and YouTube buttons need the remote-button service ([issue #3](https://github.com/Gionnio/platea-home/issues/3)) |
 
 **Testing it on another TV?** Please open an issue with the model, the Android version and firmware, what works and

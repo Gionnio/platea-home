@@ -11,17 +11,17 @@ per modello, preso sempre all'ultima versione. Platea Home fa solo da Home.
 Design: il mockup "Platea Home" (Home, TV e ingressi, App, Sipario, pannelli). Font Figtree, palette Grafite.
 
 <p align="center">
-  <img src="docs/screenshots/home.jpg" width="100%" alt="La Home: top shelf testuale di Prime Video sopra il dock a sei app, con la riga attenuata delle altre app">
+  <img src="docs/screenshots/home.jpg" width="100%" alt="La Home in Salvia scuro: Platea selezionata nel dock, accanto al nome i titoli da riprendere, sotto le altre app in icone tonde">
 </p>
 <p align="center">
-  <img src="docs/screenshots/menu.jpg" width="49%" alt="OK tenuto premuto su TizenTube: Sposta, Togli dal dock, Nascondi, Info app">
-  <img src="docs/screenshots/quick.jpg" width="49%" alt="Il pannello rapido sopra la Home attenuata, con il volume">
-  <img src="docs/screenshots/move.jpg" width="49%" alt="La modalità Sposta: Disney+ sollevato in fondo al dock, con le frecce per spostarlo">
-  <img src="docs/screenshots/settings.jpg" width="49%" alt="Le impostazioni del launcher con l'anteprima delle tre palette">
-  <img src="docs/screenshots/apps.jpg" width="49%" alt="La pagina App, sei per riga, con il puntino sulle app del dock">
-  <img src="docs/screenshots/sipario.jpg" width="49%" alt="Il salvaschermo Sipario: ora, linea e data su nero">
+  <img src="docs/screenshots/light.jpg" width="49%" alt="La Home in Corallo chiaro: Prime Video selezionata, con l'ora in un fiore">
+  <img src="docs/screenshots/quick.jpg" width="49%" alt="Il pannello rapido sopra la Home attenuata: Scene, pulsanti e volume">
+  <img src="docs/screenshots/scenes.jpg" width="49%" alt="Quattro Scene affiancate: Movie night, Game, Blu-ray, Sipario">
+  <img src="docs/screenshots/settings.jpg" width="49%" alt="Le impostazioni del launcher: i cinque colori e l'elenco delle scelte">
+  <img src="docs/screenshots/move.jpg" width="49%" alt="La modalità Sposta in Ametista: Disney+ in movimento lungo il dock">
+  <img src="docs/screenshots/sipario.jpg" width="49%" alt="Il salvaschermo Sipario: l'ora in un fiore su nero, la data e cosa aspetta su Platea">
 </p>
-<p align="center"><sub>Screenshot reali da una Fire TV Stick 4K Max in italiano, con la palette Giorno.</sub></p>
+<p align="center"><sub>Disegnate dal codice dell'app su un computer, con app e titoli di esempio. L'interfaccia segue la lingua della TV (inglese o italiano).</sub></p>
 
 ## Avvio rapido
 **Con un agente AI:** clona il repo, aprilo nell'agente e incolla [`PROMPT.md`](PROMPT.md).
@@ -55,6 +55,7 @@ cambi tenendo premuto OK su un'app, oppure compilandolo con il tuo config (vedi 
 | Sony BRAVIA (piattaforma VH1, 2020), firmware EU | Android TV 12 | Tutto funziona, compresi i nomi dei dispositivi HDMI-CEC |
 | Fire TV Stick 4K Max (2ª gen.), Fire OS 8.1.8.5, tramite il Guard di dumbtv ([issue #2](https://github.com/Gionnio/platea-home/issues/2)) | Fire OS 8 (Android 11) | Si avvia in Platea Home; Home da un'app lo apre; circa 45 MB di RAM |
 | TCL (piattaforma C06, firmware V8-T221T05-LF1V325) ([issue #1](https://github.com/Gionnio/platea-home/issues/1)) | Android TV 11 | Schermata iniziale predefinita dopo il riavvio, persistenza del dock, app/ingressi/comandi rapidi/impostazioni, telecomandi fisici e Sipario funzionanti. I nomi dei dispositivi HDMI-CEC non sono stati testati in modo specifico. |
+| TCL 65C8L (piattaforma "G17") | Google TV 14 | Home, tutti i tasti del telecomando, HDMI e Canali TV, Scene, aggiornamento da solo; circa 40 MB di RAM un minuto dopo l'avvio |
 | Strong Leap Nova "UHD Google TV Stick" (SkyworthDigital CXR, Amlogic, 2 GB) ([issue #4](https://github.com/Gionnio/platea-home/issues/4)) | Google TV 14 | Home dopo il riavvio e dalle app col telecomando vero; circa 64 MB di RAM contro i 115 MB di launcherx. I tasti ingranaggio e YouTube vogliono il servizio tasti ([issue #3](https://github.com/Gionnio/platea-home/issues/3)) |
 
 **Lo provi su un'altra TV?** Apri una issue con modello, versione di Android e firmware, cosa va e cosa no, e gli
