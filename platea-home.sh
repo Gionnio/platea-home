@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Platea Home: a minimal, tvOS-style launcher. Debloating is CleanYourTV's, always at its latest version.
+# Platea Home: a minimal launcher. Debloating is CleanYourTV's, always at its latest version.
 #
 #   ./platea-home.sh build                          build (CONFIG=<json> picks the TV's configuration)
 #   TV_HOST=<ip> ./platea-home.sh install           install and make it Home, safely (SIPARIO=1: also the screen saver;
